@@ -49,6 +49,11 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
+          {/* ✅ ENLACE CATÁLOGO RESTAURADO - ESCRITORIO */}
+          <Link href="/catalogo" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
+            <ShoppingBag className="h-4 w-4" /> Catálogo
+          </Link>
+
           {isAdmin && (
             <Link href="/admin" className="flex items-center gap-2 text-sm font-bold text-bedoya-gold transition hover:text-white">
               <Shield className="h-4 w-4" /> Panel Admin
@@ -84,6 +89,11 @@ export function SiteHeader() {
 
       {isMenuOpen && (
         <div className="border-t border-bedoya-gold/10 bg-bedoya-navy px-4 py-4 md:hidden space-y-3">
+          {/* ✅ ENLACE CATÁLOGO RESTAURADO - MÓVIL */}
+          <Link href="/catalogo" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
+            <ShoppingBag className="h-4 w-4 text-bedoya-gold" /> Catálogo
+          </Link>
+
           {isAdmin ? (
             <>
               <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-bold text-bedoya-gold">
