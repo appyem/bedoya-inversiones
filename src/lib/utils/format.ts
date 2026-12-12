@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Formatea un número a pesos colombianos (COP).
  * Ejemplo: 120000 -> "$ 120.000"
  */

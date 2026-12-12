@@ -1,80 +1,60 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { subscribeToAuthStateChanged, logoutUser } from "@/services/auth";
+import { useRouter } from "next/navigation";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth, db } from "@/lib/firebase/client";
+import { doc, getDoc } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 
-export function AdminGuard({ children }: { children: React.ReactNode }) {
+interface AdminGuardProps {
+  children: React.ReactNode;
+}
+
+export default function AdminGuard({ children }: AdminGuardProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  const [status, setStatus] = useState<"loading" | "authorized" | "unauthorized">("loading");
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-
-    const unsubscribe = subscribeToAuthStateChanged(async (firebaseUser) => {
-      if (!isMounted) return;
-
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: User | null) => {
       if (!firebaseUser) {
-        setStatus("unauthorized");
-        router.replace("/login?redirect=/admin");
+        router.push("/login");
         return;
       }
 
       try {
-        // ✅ Verificar Custom Claim directamente del token
-        const tokenResult = await firebaseUser.getIdTokenResult();
-        const isAdmin = tokenResult.claims.admin === true;
+        // Verificar rol contra colección 'admins' en Firestore
+        const adminDocRef = doc(db, "admins", firebaseUser.uid);
+        const adminSnap = await getDoc(adminDocRef);
 
-        if (!isMounted) return;
-
-        if (isAdmin) {
-          setStatus("authorized");
+        if (!adminSnap.exists()) {
+          router.push("/login");
         } else {
-          console.warn("[AdminGuard] Acceso no autorizado - usuario sin claim admin:", firebaseUser.uid);
-          setStatus("unauthorized");
-          router.replace("/cuenta");
+          setIsAuthorized(true);
         }
       } catch (error) {
-        console.error("[AdminGuard] Error al verificar token:", error instanceof Error ? error.message : "Error desconocido");
-        if (!isMounted) return;
-        setStatus("unauthorized");
-        router.replace("/cuenta");
+        console.error("[AdminGuard] Error verificando acceso:", error);
+        router.push("/login");
       }
     });
 
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
+    return () => unsubscribe();
   }, [router]);
 
-  // ✅ Cerrar sesión automáticamente cuando el usuario salga de /admin
-  useEffect(() => {
-    if (status === "authorized" && !pathname.startsWith("/admin")) {
-      // El usuario está logueado como admin pero navegó fuera del panel
-      // Cerrar sesión por seguridad
-      logoutUser().then(() => {
-        console.log("[AdminGuard] Sesión cerrada automáticamente al salir del panel admin");
-      });
-    }
-  }, [pathname, status]);
-
-  if (status === "loading") {
+  // Mientras verifica, mostrar spinner de carga
+  if (isAuthorized === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-appy-blue-deep">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-appy-cyan-digital" />
-          <p className="text-sm text-appy-white-tech/60">Verificando permisos...</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-bedoya-navy">
+        <Loader2 className="h-8 w-8 animate-spin text-bedoya-gold" />
       </div>
     );
   }
 
-  if (status === "unauthorized") {
+  // Si no está autorizado, no renderizar nada (la redirección ya se ejecutó)
+  if (!isAuthorized) {
     return null;
   }
 
+  // Usuario autorizado: renderizar contenido protegido
   return <>{children}</>;
 }

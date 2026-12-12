@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -63,7 +63,7 @@ export default function PersonalizarPage() {
         </div>
         <h1 className="text-3xl font-bold text-brand-purple-900">¡Solicitud enviada!</h1>
         <p className="mt-4 text-lg text-brand-neutral-600">
-          Hemos recibido tu solicitud de cotización. Un asesor de APPYGO se pondrá en contacto contigo en menos de 24 horas hábiles.
+          Hemos recibido tu solicitud de cotización. Un asesor de Inversiones Bedoya se pondrá en contacto contigo en menos de 24 horas hábiles.
         </p>
         <button
           onClick={() => setIsSuccess(false)}
@@ -199,7 +199,7 @@ export default function PersonalizarPage() {
               Si tienes dudas urgentes o quieres una cotización inmediata, escríbenos directamente por WhatsApp.
             </p>
             <a
-              href="https://wa.me/573147662813?text=Hola%20APPYGO,%20quiero%20cotizar%20un%20pedido%20personalizado"
+              href="https://api.whatsapp.com/send?phone=573234574421&text=Hola%20Inversiones%20Bedoya%2C%20quiero%20más%20información"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-600"

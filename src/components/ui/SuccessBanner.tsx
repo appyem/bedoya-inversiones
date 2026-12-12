@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { CheckCircle2, X } from "lucide-react";
@@ -30,7 +30,7 @@ export function SuccessBanner() {
         <div className="flex-1">
           <h3 className="text-base font-bold text-green-800">¡Compra realizada con éxito!</h3>
           <p className="mt-1 text-sm text-green-700">
-            Tu pedido ha sido recibido. Revisa tu correo electrónico para ver los detalles y el seguimiento de tu pedido. ¡Gracias por elegir APPYGO! 💪
+            Tu pedido ha sido recibido. Revisa tu correo electrónico para ver los detalles y el seguimiento de tu pedido. ¡Gracias por elegir Inversiones Bedoya! 💪
           </p>
         </div>
         <button 

@@ -1,4 +1,4 @@
-import {
+﻿import {
   collection,
   addDoc,
   updateDoc,
@@ -40,7 +40,6 @@ export async function createProduct(
   try {
     const slug = await generateUniqueSlug(productData.name);
 
-    // ✅ FIX: Construir el objeto manualmente para omitir campos undefined
     const dataToSave: any = {
       name: productData.name,
       description: productData.description,
@@ -49,7 +48,6 @@ export async function createProduct(
       stock: productData.stock,
       sku: productData.sku,
       images: productData.images,
-      planDuration: productData.planDuration,
       isActive: productData.isActive,
       allowsCustomization: productData.allowsCustomization,
       slug,
@@ -68,7 +66,6 @@ export async function createProduct(
     }
 
     const docRef = await addDoc(collection(db, "products"), dataToSave);
-
     return docRef.id;
   } catch (error: unknown) {
     console.error("[admin/products] Error al crear producto:", error);
@@ -87,7 +84,6 @@ export async function updateProduct(
       updatedAt: serverTimestamp(),
     };
 
-    // Campos opcionales solo si existen
     if (productData.name !== undefined) updateData.name = productData.name;
     if (productData.description !== undefined) updateData.description = productData.description;
     if (productData.categoryId !== undefined) updateData.categoryId = productData.categoryId;
@@ -95,7 +91,6 @@ export async function updateProduct(
     if (productData.stock !== undefined) updateData.stock = productData.stock;
     if (productData.sku !== undefined) updateData.sku = productData.sku;
     if (productData.images !== undefined) updateData.images = productData.images;
-    if (productData.planDuration !== undefined) updateData.planDuration = productData.planDuration;
     if (productData.isActive !== undefined) updateData.isActive = productData.isActive;
     if (productData.allowsCustomization !== undefined) updateData.allowsCustomization = productData.allowsCustomization;
 

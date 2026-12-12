@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Zap, Check, Clock } from "lucide-react";
@@ -26,7 +26,7 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
       sku: product.sku,
       price: finalPrice,
       quantity: 1,
-      image: product.images[0] || "/appygo-logo.png",
+      image: product.images[0] || "/logo-bedoya.png",
     };
 
     addItem(cartItem, product.stock);
@@ -42,8 +42,8 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
         isAdded
           ? "bg-green-500 text-white hover:bg-green-600"
           : isPreOrder
-            ? "border border-appy-cyan-digital/40 bg-appy-cyan-digital/10 text-appy-cyan-digital hover:bg-appy-cyan-digital/20"
-            : "bg-appy-blue-electric text-white hover:bg-appy-cyan-digital hover:text-appy-blue-deep"
+            ? "border border-bedoya-gold-light/40 bg-bedoya-gold-light/10 text-bedoya-gold-light hover:bg-bedoya-gold-light/20"
+            : "bg-bedoya-gold text-white hover:bg-bedoya-gold-light hover:text-bedoya-navy"
       }`}
     >
       {isAdded ? (

@@ -1,15 +1,15 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
+﻿import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyAbL4UcI2skyD0k6gUiXliOTFjEpsyPkU8",
+  authDomain: "tienda-bedoya.firebaseapp.com",
+  projectId: "tienda-bedoya",
+  storageBucket: "tienda-bedoya.firebasestorage.app",
+  messagingSenderId: "529271419238",
+  appId: "1:529271419238:web:e2c769db587374beb658a7"
 };
 
 // Evita inicializar múltiples veces la app en desarrollo con Hot Reload

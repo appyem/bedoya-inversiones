@@ -1,27 +1,16 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme inline {
-  /* Colores de marca APPYGO */
-  --color-appy-blue-electric: #1167E8;
-  --color-appy-cyan-digital: #16B8F0;
-  --color-appy-blue-deep: #101C35;
-  --color-appy-white-tech: #F4F7FC;
+  /* Colores de marca INVERSIONES BEDOYA */
+  --color-bedoya-navy: #0A1628;        /* Azul oscuro principal (fondo) */
+  --color-bedoya-gold: #D4AF37;        /* Dorado metálico (acento primario) */
+  --color-bedoya-gold-light: #F4E4BC;  /* Dorado claro (hover/texto secundario) */
+  --color-bedoya-silver: #C0C0C0;      /* Plateado (detalles) */
+  --color-bedoya-white: #FFFFFF;       /* Blanco puro */
 
-  /* Colores neutrales adaptados para modo oscuro tipo streaming */
-  --color-brand-neutral-50: #1A243F;
-  --color-brand-neutral-100: #253150;
-  --color-brand-neutral-200: #324166;
-  --color-brand-neutral-300: #4A5985;
-  --color-brand-neutral-400: #6B7BA8;
-  --color-brand-neutral-500: #8F9FC1;
-  --color-brand-neutral-600: #B4C0DB;
-  --color-brand-neutral-700: #D6DEEC;
-  --color-brand-neutral-800: #E8ECF4;
-  --color-brand-neutral-900: #F4F7FC;
-
-  /* Colores base (Fondo oscuro, texto claro) */
-  --color-background: #101C35;
-  --color-foreground: #F4F7FC;
+  /* Alias para compatibilidad con clases existentes */
+  --color-background: var(--color-bedoya-navy);
+  --color-foreground: var(--color-bedoya-white);
 
   /* Fuentes */
   --font-sans: var(--font-inter);
@@ -37,51 +26,51 @@ body {
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg
-           bg-appy-blue-electric px-6 py-3 text-sm font-bold text-white
-           transition hover:bg-appy-cyan-digital hover:text-appy-blue-deep
-           focus:outline-none focus:ring-2 focus:ring-appy-cyan-digital
-           focus:ring-offset-2 focus:ring-offset-appy-blue-deep active:scale-[0.98];
+           bg-bedoya-gold px-6 py-3 text-sm font-bold text-bedoya-navy
+           transition hover:bg-bedoya-gold-light hover:text-bedoya-navy
+           focus:outline-none focus:ring-2 focus:ring-bedoya-gold
+           focus:ring-offset-2 focus:ring-offset-bedoya-navy active:scale-[0.98];
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg
-           border border-appy-cyan-digital/30 bg-appy-blue-deep/50 px-6 py-3 text-sm
-           font-semibold text-appy-white-tech transition
-           hover:bg-appy-cyan-digital/10 focus:outline-none focus:ring-2
-           focus:ring-appy-cyan-digital focus:ring-offset-2 focus:ring-offset-appy-blue-deep;
+           border border-bedoya-gold/30 bg-bedoya-navy/50 px-6 py-3 text-sm
+           font-semibold text-bedoya-white transition
+           hover:bg-bedoya-gold/10 focus:outline-none focus:ring-2
+           focus:ring-bedoya-gold focus:ring-offset-2 focus:ring-offset-bedoya-navy;
   }
 }
 
-/* Animaciones personalizadas para APPYGO */
+/* Animaciones personalizadas para Inversiones Bedoya */
 @keyframes fade-in-up {
   0% { opacity: 0; transform: translateY(20px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in-up { animation: fade-in-up 0.6s ease-out forwards; }
 
-@keyframes glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(17, 103, 232, 0.3); }
-  50% { box-shadow: 0 0 25px rgba(22, 184, 240, 0.6); }
+@keyframes glow-gold {
+  0%, 100% { box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); }
+  50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.6); }
 }
-.animate-glow { animation: glow 3s ease-in-out infinite; }
+.animate-glow-gold { animation: glow-gold 3s ease-in-out infinite; }
 
-/* Scrollbar moderno tipo Netflix */
+/* Scrollbar moderno tipo premium */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #101C35;
+  background: var(--color-bedoya-navy);
 }
 ::-webkit-scrollbar-thumb {
-  background: #324166;
+  background: #1A2A40;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1167E8;
+  background: var(--color-bedoya-gold);
 }
 
-/* Animación 3D para logos flotantes APPYGO */
+/* Animación 3D para logos flotantes */
 @keyframes float-3d {
   0%, 100% {
     transform: perspective(800px) translateY(0px) rotateX(0deg) rotateY(0deg);

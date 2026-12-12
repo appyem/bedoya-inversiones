@@ -1,153 +1,317 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Package, Eye, MessageCircle, CheckCircle2, Clock } from "lucide-react";
-import { getAllOrdersForAdmin, updateOrderStatus } from "@/services/admin/orders";
+import { useParams, useRouter } from "next/navigation";
+import {
+  Loader2,
+  ArrowLeft,
+  User,
+  Phone,
+  MapPin,
+  CreditCard,
+  Package,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+} from "lucide-react";
+import { getOrderById } from "@/services/admin/orders";
+import { getCreditById } from "@/services/credits";
+import type { Order, Credit } from "@/lib/types";
 import { formatCOP } from "@/lib/utils/format";
-import type { Order, OrderStatus } from "@/lib/types";
 
-const STATUS_LABELS: Record<OrderStatus, { label: string; color: string }> = {
-  pending_payment: { label: "Pendiente pago", color: "bg-yellow-500/10 text-yellow-400" },
-  paid: { label: "Pagado", color: "bg-appy-cyan-digital/10 text-appy-cyan-digital" },
-  processing: { label: "En proceso", color: "bg-appy-blue-electric/10 text-appy-blue-electric" },
-  shipped: { label: "Activado", color: "bg-green-500/10 text-green-400" },
-  delivered: { label: "Entregado", color: "bg-green-500/20 text-green-300" },
-  cancelled: { label: "Cancelado", color: "bg-red-500/10 text-red-400" },
+const STATUS_LABELS: Record<string, { label: string; color: string }> = {
+  pending_payment: { label: "Pendiente de Pago", color: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30" },
+  paid: { label: "Pagado", color: "bg-green-500/10 text-green-400 border-green-500/30" },
+  processing: { label: "En Proceso", color: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
+  shipped: { label: "Enviado", color: "bg-purple-500/10 text-purple-400 border-purple-500/30" },
+  delivered: { label: "Entregado", color: "bg-bedoya-gold/10 text-bedoya-gold border-bedoya-gold/30" },
+  cancelled: { label: "Cancelado", color: "bg-red-500/10 text-red-400 border-red-500/30" },
 };
 
-export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
+const PAYMENT_TYPE_LABELS: Record<string, string> = {
+  cash: "Contado",
+  credit: "Crédito",
+};
+
+export default function OrderDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const orderId = params.id as string;
+
+  const [order, setOrder] = useState<Order | null>(null);
+  const [credit, setCredit] = useState<Credit | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    const loadOrders = async () => {
+
+    const loadData = async () => {
       try {
-        const data = await getAllOrdersForAdmin();
-        if (isMounted) setOrders(data);
+        const orderData = await getOrderById(orderId);
+        if (!orderData) {
+          if (isMounted) {
+            alert("Pedido no encontrado");
+            router.push("/admin/pedidos");
+          }
+          return;
+        }
+
+        if (isMounted) {
+          setOrder(orderData);
+
+          // Si es un pedido a crédito, cargar los detalles del crédito
+          if (orderData.paymentType === "credit" && orderData.creditId) {
+            const creditData = await getCreditById(orderData.creditId);
+            if (isMounted) setCredit(creditData);
+          }
+        }
       } catch (error: unknown) {
-        console.error("[admin/pedidos] Error:", error);
+        console.error("[admin/order-detail] Error:", error);
       } finally {
         if (isMounted) setIsLoading(false);
       }
     };
-    loadOrders();
+
+    loadData();
     return () => { isMounted = false; };
-  }, []);
-
-  const handleQuickActivate = async (order: Order) => {
-    const phone = order.shippingAddress.phone.replace(/\D/g, "");
-    if (!phone) {
-      alert("El cliente no tiene teléfono registrado.");
-      return;
-    }
-    const items = order.items.map((i) => `• ${i.name}`).join("\n");
-    const message = `Hola ${order.shippingAddress.fullName} 👋\n\nTu servicio de APPYGO ha sido activado exitosamente ✅\n\nServicios activados:\n${items}\n\n🛡️ Servicio 100% ORIGINAL y renovable.\n\nTus credenciales de acceso:\n[Escribe aquí usuario y contraseña]\n\n¿Necesitas ayuda? Escríbenos por este mismo número.\n\n— Equipo APPYGO | Todo lo digital. A un clic.`;
-    const url = `https://wa.me/57${phone}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
-
-    // Marcar como activado automáticamente
-    try {
-      await updateOrderStatus(order.id, "shipped");
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: "shipped" } : o)));
-    } catch (e) {
-      console.error("No se pudo actualizar el estado:", e);
-    }
-  };
+  }, [orderId, router]);
 
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-appy-cyan-digital" />
-        <p className="ml-3 text-sm text-appy-white-tech/60">Cargando activaciones...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-bedoya-gold" />
+        <p className="ml-3 text-sm text-white/60">Cargando pedido...</p>
       </div>
     );
   }
 
-  const pendingCount = orders.filter((o) => o.status === "pending_payment").length;
+  if (!order) return null;
+
+  const statusInfo = STATUS_LABELS[order.status] || STATUS_LABELS.pending_payment;
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      {/* Encabezado */}
+      <div className="mb-6 flex items-center gap-4">
+        <Link
+          href="/admin/pedidos"
+          className="inline-flex items-center gap-2 rounded-lg border border-bedoya-gold/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-bedoya-gold/10"
+        >
+          <ArrowLeft className="h-4 w-4" /> Volver a pedidos
+        </Link>
         <div>
           <h1 className="text-2xl font-bold text-white">
-            Activaciones <span className="text-appy-cyan-digital">({orders.length})</span>
+            Pedido #{order.id.slice(-6).toUpperCase()}
           </h1>
-          <p className="mt-1 text-sm text-appy-white-tech/60">
-            {pendingCount > 0 && `${pendingCount} pendiente${pendingCount > 1 ? "s" : ""} de pago · `}
-            Gestión por WhatsApp
+          <p className="mt-1 text-sm text-white/60">
+            {new Date(order.createdAt).toLocaleString("es-CO")}
           </p>
         </div>
       </div>
 
-      {orders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-appy-cyan-digital/20 bg-appy-blue-deep/40 py-16 text-center">
-          <Package className="mb-3 h-12 w-12 text-appy-cyan-digital/40" />
-          <p className="text-lg font-semibold text-white">No hay activaciones aún</p>
-          <p className="mt-1 text-sm text-appy-white-tech/60">Las activaciones aparecerán aquí cuando los clientes compren.</p>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Información del Cliente */}
+        <div className="rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+            <User className="h-5 w-5 text-bedoya-gold" /> Cliente
+          </h2>
+          <div className="space-y-3 text-sm">
+            <div>
+              <p className="text-xs text-white/50">Nombre</p>
+              <p className="font-semibold text-white">{order.shippingAddress.fullName}</p>
+            </div>
+            <div>
+              <p className="text-xs text-white/50">Teléfono</p>
+              <p className="flex items-center gap-2 text-white">
+                <Phone className="h-3.5 w-3.5 text-bedoya-gold" />
+                {order.shippingAddress.phone}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-white/50">Dirección</p>
+              <p className="flex items-start gap-2 text-white">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bedoya-gold" />
+                {order.shippingAddress.address}
+                {order.shippingAddress.addressDetail && `, ${order.shippingAddress.addressDetail}`}
+                <br />
+                {order.shippingAddress.city}, {order.shippingAddress.department}
+              </p>
+            </div>
+          </div>
         </div>
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 shadow-xl">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="border-b border-appy-cyan-digital/10 bg-appy-blue-deep/80">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">Cliente</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">Total</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">Estado</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">Fecha</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-appy-white-tech/60">Acciones</th>
+
+        {/* Estado y Tipo de Pago */}
+        <div className="rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+            <CreditCard className="h-5 w-5 text-bedoya-gold" /> Pago
+          </h2>
+          <div className="space-y-3 text-sm">
+            <div>
+              <p className="text-xs text-white/50">Tipo de Pago</p>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.color} border`}>
+                {PAYMENT_TYPE_LABELS[order.paymentType] || order.paymentType}
+              </span>
+            </div>
+            <div>
+              <p className="text-xs text-white/50">Estado</p>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.color} border`}>
+                {order.status === "pending_payment" && <Clock className="h-3 w-3" />}
+                {order.status === "paid" && <CheckCircle2 className="h-3 w-3" />}
+                {order.status === "cancelled" && <AlertTriangle className="h-3 w-3" />}
+                {statusInfo.label}
+              </span>
+            </div>
+            <div>
+              <p className="text-xs text-white/50">Método de Pago</p>
+              <p className="text-white">{order.paymentMethod || "N/A"}</p>
+            </div>
+            {order.paymentReference && (
+              <div>
+                <p className="text-xs text-white/50">Referencia</p>
+                <p className="text-white">{order.paymentReference}</p>
+              </div>
+            )}
+            {order.initialPayment !== undefined && order.initialPayment > 0 && (
+              <div>
+                <p className="text-xs text-white/50">Abono Inicial</p>
+                <p className="font-bold text-bedoya-gold">{formatCOP(order.initialPayment)}</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Resumen Financiero */}
+        <div className="rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+            <Package className="h-5 w-5 text-bedoya-gold" /> Resumen
+          </h2>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-white/60">Subtotal</span>
+              <span className="text-white">{formatCOP(order.subtotal)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-white/60">Envío</span>
+              <span className="text-white">{formatCOP(order.shippingCost)}</span>
+            </div>
+            {order.discount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-white/60">Descuento</span>
+                <span className="text-red-400">-{formatCOP(order.discount)}</span>
+              </div>
+            )}
+            <div className="border-t border-bedoya-gold/10 pt-2">
+              <div className="flex justify-between text-base font-bold">
+                <span className="text-white">Total</span>
+                <span className="text-bedoya-gold">{formatCOP(order.total)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Productos */}
+      <div className="mt-6 rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+          <Package className="h-5 w-5 text-bedoya-gold" /> Productos ({order.items.length})
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="border-b border-bedoya-gold/10">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white/60">Producto</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Cantidad</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Precio Unit.</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-bedoya-gold/10">
+              {order.items.map((item, index) => (
+                <tr key={index} className="text-sm">
+                  <td className="px-4 py-3 text-white">{item.name}</td>
+                  <td className="px-4 py-3 text-right text-white">{item.quantity}</td>
+                  <td className="px-4 py-3 text-right text-white">{formatCOP(item.price)}</td>
+                  <td className="px-4 py-3 text-right font-semibold text-bedoya-gold">
+                    {formatCOP(item.price * item.quantity)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-appy-cyan-digital/10">
-                {orders.map((order) => {
-                  const status = STATUS_LABELS[order.status] || STATUS_LABELS.pending_payment;
-                  const phone = order.shippingAddress.phone.replace(/\D/g, "");
-                  const isPending = order.status === "pending_payment" || order.status === "paid";
-                  return (
-                    <tr key={order.id} className="transition hover:bg-appy-cyan-digital/5">
-                      <td className="px-4 py-3 text-sm font-mono text-appy-white-tech/60">{order.id.slice(0, 8)}</td>
-                      <td className="px-4 py-3 text-sm">
-                        <p className="font-semibold text-white">{order.shippingAddress.fullName}</p>
-                        <p className="text-xs text-appy-cyan-digital">📱 {order.shippingAddress.phone}</p>
-                      </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-appy-cyan-digital">{formatCOP(order.total)}</td>
-                      <td className="px-4 py-3 text-sm">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${status.color}`}>
-                          {order.status === "shipped" || order.status === "delivered" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                          {status.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-appy-white-tech/60">
-                        {new Date(order.createdAt).toLocaleDateString("es-CO")}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
-                          {isPending && phone && (
-                            <button
-                              onClick={() => handleQuickActivate(order)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-appy-cyan-digital px-3 py-1.5 text-xs font-bold text-appy-blue-deep transition hover:bg-white"
-                              title="Confirmar pago y enviar credenciales por WhatsApp"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              Activar
-                            </button>
-                          )}
-                          <Link
-                            href={`/admin/pedidos/${order.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-appy-cyan-digital/20 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-appy-cyan-digital/10"
-                          >
-                            <Eye className="h-3.5 w-3.5" /> Ver
-                          </Link>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Detalles del Crédito (si aplica) */}
+      {credit && (
+        <div className="mt-6 rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
+            <CreditCard className="h-5 w-5 text-bedoya-gold" /> Detalles del Crédito
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
+              <p className="text-xs text-white/50">Saldo Pendiente</p>
+              <p className="mt-1 text-xl font-bold text-bedoya-gold">{formatCOP(credit.remainingBalance)}</p>
+            </div>
+            <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
+              <p className="text-xs text-white/50">Valor Cuota</p>
+              <p className="mt-1 text-xl font-bold text-white">{formatCOP(credit.installmentValue)}</p>
+            </div>
+            <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
+              <p className="text-xs text-white/50">Cuotas</p>
+              <p className="mt-1 text-xl font-bold text-white">{credit.numberOfInstallments}</p>
+            </div>
+            <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
+              <p className="text-xs text-white/50">Frecuencia</p>
+              <p className="mt-1 text-xl font-bold text-white capitalize">
+                {credit.frequency === "biweekly" ? "Quincenal" : 
+                 credit.frequency === "daily" ? "Diario" :
+                 credit.frequency === "weekly" ? "Semanal" : "Mensual"}
+              </p>
+            </div>
+          </div>
+
+          {/* Tabla de Cuotas */}
+          <div className="mt-6">
+            <h3 className="mb-3 text-sm font-semibold text-white">Cuotas</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="border-b border-bedoya-gold/10">
+                  <tr>
+                    <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-white/60">#</th>
+                    <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-white/60">Vencimiento</th>
+                    <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Valor</th>
+                    <th className="px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide text-white/60">Estado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-bedoya-gold/10">
+                  {credit.installments.map((inst) => (
+                    <tr key={inst.number} className="text-sm">
+                      <td className="px-4 py-2 text-white">{inst.number}</td>
+                      <td className="px-4 py-2 text-white">
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-bedoya-gold" />
+                          {new Date(inst.dueDate).toLocaleDateString("es-CO")}
                         </div>
                       </td>
+                      <td className="px-4 py-2 text-right text-white">{formatCOP(inst.amount)}</td>
+                      <td className="px-4 py-2 text-center">
+                        {inst.paid ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-bold text-green-400">
+                            <CheckCircle2 className="h-3 w-3" /> Pagada
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-0.5 text-xs font-bold text-yellow-400">
+                            <Clock className="h-3 w-3" /> Pendiente
+                          </span>
+                        )}
+                      </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

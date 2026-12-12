@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -24,12 +24,12 @@ export function AdminSidebar() {
   };
 
   return (
-    <aside className="flex w-64 flex-col border-r border-appy-cyan-digital/10 bg-appy-blue-deep">
-      <div className="flex h-20 items-center gap-3 border-b border-appy-cyan-digital/10 px-6">
-        <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-appy-blue-electric to-appy-cyan-digital shadow-lg shadow-appy-blue-electric/30">
+    <aside className="flex w-64 flex-col border-r border-bedoya-gold-light/10 bg-bedoya-navy">
+      <div className="flex h-20 items-center gap-3 border-b border-bedoya-gold-light/10 px-6">
+        <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-bedoya-gold to-bedoya-gold-light shadow-lg shadow-bedoya-gold/30">
           <Image
-            src="/appygo-logo.png"
-            alt="APPYGO"
+            src="/logo-bedoya.png"
+            alt="Inversiones Bedoya"
             width={32}
             height={32}
             className="h-8 w-8 object-contain"
@@ -37,9 +37,9 @@ export function AdminSidebar() {
         </div>
         <div>
           <span className="text-lg font-extrabold tracking-tight text-white">
-            APPY<span className="text-appy-cyan-digital">GO</span>
+            APPY<span className="text-bedoya-gold-light">GO</span>
           </span>
-          <p className="flex items-center gap-1 text-[10px] font-medium text-appy-cyan-digital/80">
+          <p className="flex items-center gap-1 text-[10px] font-medium text-bedoya-gold-light/80">
             <ShieldCheck className="h-3 w-3" /> Admin · ORIGINAL
           </p>
         </div>
@@ -55,8 +55,8 @@ export function AdminSidebar() {
               href={link.href}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                 isActive
-                  ? "bg-appy-cyan-digital/15 text-appy-cyan-digital"
-                  : "text-appy-white-tech/70 hover:bg-appy-cyan-digital/5 hover:text-white"
+                  ? "bg-bedoya-gold-light/15 text-bedoya-gold-light"
+                  : "text-bedoya-white/70 hover:bg-bedoya-gold-light/5 hover:text-white"
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -66,10 +66,10 @@ export function AdminSidebar() {
         })}
       </nav>
 
-      <div className="border-t border-appy-cyan-digital/10 p-4 space-y-2">
+      <div className="border-t border-bedoya-gold-light/10 p-4 space-y-2">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-appy-white-tech/70 transition hover:bg-appy-cyan-digital/5 hover:text-white"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-bedoya-white/70 transition hover:bg-bedoya-gold-light/5 hover:text-white"
         >
           <ArrowLeft className="h-5 w-5" />
           Volver a la tienda

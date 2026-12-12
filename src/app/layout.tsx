@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -7,41 +7,41 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://forja-co-iota.vercel.app"),
-  title: "APPYGO - Streaming y servicios digitales 100% originales",
+  metadataBase: new URL("https://tienda-bedoya.vercel.app"),
+  title: "Inversiones Bedoya - Tu tienda virtual",
   description:
-    "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata. Una marca de AppyEmpresa S.A.S.",
-  keywords: ["streaming", "original", "Netflix", "Spotify", "Disney+", "servicios digitales", "APPYGO"],
-  authors: [{ name: "AppyEmpresa S.A.S." }],
-  creator: "APPYGO",
-  publisher: "AppyEmpresa S.A.S.",
+    "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible. Inversiones Bedoya.",
+  keywords: ["tienda virtual", "crédito", "juguetería", "electrónicos", "hogar", "cocina", "Inversiones Bedoya"],
+  authors: [{ name: "Inversiones Bedoya" }],
+  creator: "Inversiones Bedoya",
+  publisher: "Inversiones Bedoya",
   icons: {
-    icon: [{ url: "/appygo-logo.png", type: "image/png" }],
-    apple: [{ url: "/appygo-logo.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/logo-bedoya.png", type: "image/png" }],
+    apple: [{ url: "/logo-bedoya.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     locale: "es_CO",
-    url: "https://forja-co-iota.vercel.app",
-    siteName: "APPYGO",
-    title: "APPYGO - Streaming y servicios digitales 100% originales",
+    url: "https://tienda-bedoya.vercel.app",
+    siteName: "Inversiones Bedoya",
+    title: "Inversiones Bedoya - Tu tienda virtual",
     description:
-      "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata. Una marca de AppyEmpresa S.A.S.",
+      "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible.",
     images: [
       {
-        url: "/appygo-logo.png",
+        url: "/logo-bedoya.png",
         width: 1200,
         height: 630,
-        alt: "APPYGO - Streaming y servicios digitales 100% originales",
+        alt: "Inversiones Bedoya - Tu tienda virtual",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "APPYGO - Streaming y servicios digitales 100% originales",
+    title: "Inversiones Bedoya - Tu tienda virtual",
     description:
-      "Netflix, Spotify, Disney+, HBO Max, IA, Gaming y más. Servicios digitales 100% originales con entrega inmediata.",
-    images: ["/appygo-logo.png"],
+      "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible.",
+    images: ["/logo-bedoya.png"],
   },
 };
 

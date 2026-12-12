@@ -1,17 +1,15 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 export const checkoutSchema = z.object({
-  fullName: z
-    .string()
-    .min(3, "El nombre completo debe tener al menos 3 caracteres")
-    .max(100, "El nombre es demasiado largo"),
-  phone: z
-    .string()
-    .min(7, "El teléfono debe tener al menos 7 dígitos")
-    .regex(/^[0-9+\-\s()]+$/, "El teléfono solo puede contener números, espacios o guiones"),
-  paymentMethod: z.string().min(1, "Selecciona una forma de activación válida"),
+  fullName: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  phone: z.string().min(10, "Ingrese un número de teléfono válido"),
+  idNumber: z.string().min(5, "La cédula o ID es obligatoria"),
+  address: z.string().min(5, "La dirección es obligatoria"),
+  city: z.string().optional(),
+  department: z.string().optional(),
+  paymentMethod: z.string().min(1, "Seleccione un método de pago"),
   acceptTerms: z.boolean().refine((val) => val === true, {
-    message: "Debes aceptar los términos y condiciones",
+    message: "Debe aceptar los términos y condiciones",
   }),
 });
 

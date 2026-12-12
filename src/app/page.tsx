@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -20,14 +20,14 @@ import { SuccessBanner } from "@/components/ui/SuccessBanner";
 export const dynamic = "force-dynamic";
 
 const appyCategories = [
-  { slug: "streaming", name: "APPYGO PLAY", emoji: "🎬", description: "Streaming y entretenimiento" },
-  { slug: "deportes", name: "APPYGO SPORTS", emoji: "", description: "Deportes en vivo" },
-  { slug: "musica", name: "APPYGO MUSIC", emoji: "🎵", description: "Música sin límites" },
-  { slug: "productividad", name: "APPYGO TOOLS", emoji: "🛠️", description: "Herramientas digitales" },
-  { slug: "ia", name: "APPYGO AI", emoji: "🤖", description: "Inteligencia artificial" },
-  { slug: "educacion", name: "APPYGO LEARN", emoji: "📚", description: "Educación online" },
-  { slug: "gaming", name: "APPYGO GAMING", emoji: "", description: "Videojuegos" },
-  { slug: "especiales", name: "APPYGO BOX", emoji: "🎁", description: "Productos especiales" },
+  { slug: "streaming", name: "Inversiones Bedoya PLAY", emoji: "🎬", description: "Streaming y entretenimiento" },
+  { slug: "deportes", name: "Inversiones Bedoya SPORTS", emoji: "", description: "Deportes en vivo" },
+  { slug: "musica", name: "Inversiones Bedoya MUSIC", emoji: "🎵", description: "Música sin límites" },
+  { slug: "productividad", name: "Inversiones Bedoya TOOLS", emoji: "🛠️", description: "Herramientas digitales" },
+  { slug: "ia", name: "Inversiones Bedoya AI", emoji: "🤖", description: "Inteligencia artificial" },
+  { slug: "educacion", name: "Inversiones Bedoya LEARN", emoji: "📚", description: "Educación online" },
+  { slug: "gaming", name: "Inversiones Bedoya GAMING", emoji: "", description: "Videojuegos" },
+  { slug: "especiales", name: "Inversiones Bedoya BOX", emoji: "🎁", description: "Productos especiales" },
 ];
 
 const digitalBenefits = [
@@ -65,7 +65,7 @@ export default async function HomePage() {
       <SuccessBanner />
 
       {/* HERO tipo streaming */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-appy-blue-deep via-appy-blue-deep to-appy-blue-electric/30 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-bedoya-navy via-bedoya-navy to-bedoya-gold/30 text-white">
         <FloatingDigital count={7} className="opacity-60" />
         <div
           aria-hidden
@@ -73,17 +73,17 @@ export default async function HomePage() {
         />
         <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24 lg:px-8">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-appy-cyan-digital/30 bg-appy-cyan-digital/10 px-3 py-1 text-xs font-semibold text-appy-cyan-digital">
+            <span className="inline-flex items-center gap-2 rounded-full border border-bedoya-gold-light/30 bg-bedoya-gold-light/10 px-3 py-1 text-xs font-semibold text-bedoya-gold-light">
               <Sparkles className="h-3.5 w-3.5" />
-              Todo el Streaming y digital. A un Clic.
+              Tu tienda virtual
             </span>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               Solo original
               <br />
               en un solo lugar:
-              <span className="text-appy-cyan-digital"> APPYGO</span>
+              <span className="text-bedoya-gold-light"> Inversiones Bedoya</span>
             </h1>
-            <p className="mt-4 max-w-lg text-base text-appy-white-tech/80 sm:text-lg">
+            <p className="mt-4 max-w-lg text-base text-bedoya-white/80 sm:text-lg">
               Streaming, música, deportes, IA, educación, gaming y herramientas digitales.
               Activa tu mundo digital en un solo lugar, con entrega inmediata y pago seguro.
             </p>
@@ -94,27 +94,27 @@ export default async function HomePage() {
               </Link>
               <a
                 href="#calientes"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-appy-cyan-digital/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-appy-cyan-digital/10"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-bedoya-gold-light/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition hover:bg-bedoya-gold-light/10"
               >
-                <Flame className="h-4 w-4 text-appy-cyan-digital" />
+                <Flame className="h-4 w-4 text-bedoya-gold-light" />
                 Ver calientes
               </a>
             </div>
           </div>
 
-          {/* Mockup de pantalla de streaming con logo APPYGO */}
+          {/* Mockup de pantalla de streaming con logo Inversiones Bedoya */}
           <div className="relative z-10 flex items-center justify-center">
-            <div className="relative w-full max-w-sm rounded-2xl border border-appy-cyan-digital/20 bg-appy-blue-deep/80 p-4 shadow-2xl shadow-appy-blue-electric/30 backdrop-blur">
-              <div className="flex items-center gap-2 border-b border-appy-cyan-digital/10 pb-3">
-                <span className="h-3 w-3 rounded-full bg-appy-cyan-digital" />
-                <span className="h-3 w-3 rounded-full bg-appy-blue-electric" />
-                <span className="h-3 w-3 rounded-full bg-appy-white-tech/40" />
-                <span className="ml-2 text-xs font-semibold text-appy-white-tech/60">appygo.com.co</span>
+            <div className="relative w-full max-w-sm rounded-2xl border border-bedoya-gold-light/20 bg-bedoya-navy/80 p-4 shadow-2xl shadow-bedoya-gold/30 backdrop-blur">
+              <div className="flex items-center gap-2 border-b border-bedoya-gold-light/10 pb-3">
+                <span className="h-3 w-3 rounded-full bg-bedoya-gold-light" />
+                <span className="h-3 w-3 rounded-full bg-bedoya-gold" />
+                <span className="h-3 w-3 rounded-full bg-bedoya-white/40" />
+                <span className="ml-2 text-xs font-semibold text-bedoya-white/60">Inversiones Bedoya.com.co</span>
               </div>
-              <div className="relative mt-3 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-appy-blue-electric/40 to-appy-cyan-digital/20">
+              <div className="relative mt-3 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-bedoya-gold/40 to-bedoya-gold-light/20">
                 <Image
-                  src="/appygo-logo.png"
-                  alt="APPYGO"
+                  src="/logo-bedoya.png"
+                  alt="Inversiones Bedoya"
                   width={160}
                   height={160}
                   className="h-28 w-28 object-contain drop-shadow-[0_0_25px_rgba(22,184,240,0.5)]"
@@ -129,7 +129,7 @@ export default async function HomePage() {
                 {appyCategories.slice(0, 4).map((c) => (
                   <div
                     key={c.slug}
-                    className="flex aspect-square items-center justify-center rounded-lg bg-appy-cyan-digital/10 text-xl"
+                    className="flex aspect-square items-center justify-center rounded-lg bg-bedoya-gold-light/10 text-xl"
                     title={c.name}
                   >
                     {c.emoji}
@@ -146,24 +146,24 @@ export default async function HomePage() {
         <div className="mb-6 flex items-end justify-between">
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              <Flame className="h-7 w-7 text-appy-cyan-digital" />
+              <Flame className="h-7 w-7 text-bedoya-gold-light" />
               Calientes y en promoción
             </h2>
-            <p className="mt-1 text-sm text-appy-white-tech/60">
+            <p className="mt-1 text-sm text-bedoya-white/60">
               Las mejores ofertas digitales, listas para activar ahora.
             </p>
           </div>
           <Link
             href="/catalogo"
-            className="hidden text-sm font-semibold text-appy-cyan-digital hover:text-white sm:inline-flex"
+            className="hidden text-sm font-semibold text-bedoya-gold-light hover:text-white sm:inline-flex"
           >
             Ver todo →
           </Link>
         </div>
 
         {hotProducts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-appy-cyan-digital/20 bg-appy-blue-deep/40 p-10 text-center">
-            <p className="text-sm text-appy-white-tech/60">
+          <div className="rounded-2xl border border-dashed border-bedoya-gold-light/20 bg-bedoya-navy/40 p-10 text-center">
+            <p className="text-sm text-bedoya-white/60">
               Aún no hay productos en promoción. ¡Vuelve pronto! 
             </p>
           </div>
@@ -172,16 +172,16 @@ export default async function HomePage() {
             {hotProducts.map((product) => {
               const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
               const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-              const mainImage = product.images[0] || "/appygo-logo.png";
+              const mainImage = product.images[0] || "/logo-bedoya.png";
 
               return (
                 <article
                   key={product.id}
-                  className="group relative flex w-[200px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 transition hover:-translate-y-1 hover:border-appy-cyan-digital/40 hover:shadow-xl hover:shadow-appy-blue-electric/20 sm:w-[240px]"
+                  className="group relative flex w-[200px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-bedoya-gold-light/15 bg-bedoya-navy/60 transition hover:-translate-y-1 hover:border-bedoya-gold-light/40 hover:shadow-xl hover:shadow-bedoya-gold/20 sm:w-[240px]"
                 >
                   <Link
                     href={`/producto/${product.slug}`}
-                    className="relative block aspect-[3/4] overflow-hidden bg-appy-blue-deep"
+                    className="relative block aspect-[3/4] overflow-hidden bg-bedoya-navy"
                   >
                     <Image
                       src={mainImage}
@@ -191,28 +191,28 @@ export default async function HomePage() {
                       className="object-cover transition duration-500 group-hover:scale-105"
                     />
                     {discount && (
-                      <span className="absolute left-3 top-3 rounded-full bg-appy-cyan-digital px-2.5 py-1 text-xs font-bold text-appy-blue-deep shadow-md">
+                      <span className="absolute left-3 top-3 rounded-full bg-bedoya-gold-light px-2.5 py-1 text-xs font-bold text-bedoya-navy shadow-md">
                         -{discount}%
                       </span>
                     )}
-                    <span className="absolute right-3 top-3 rounded-full bg-appy-blue-electric/80 px-2 py-1 text-[10px] font-bold text-white">
+                    <span className="absolute right-3 top-3 rounded-full bg-bedoya-gold/80 px-2 py-1 text-[10px] font-bold text-white">
                       🔥 CALIENTE
                     </span>
                   </Link>
 
                   <div className="flex flex-1 flex-col p-4">
                     <Link href={`/producto/${product.slug}`}>
-                      <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-appy-cyan-digital">
+                      <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-bedoya-gold-light">
                         {product.name}
                       </h3>
                     </Link>
 
                     <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-base font-bold text-appy-cyan-digital">
+                      <span className="text-base font-bold text-bedoya-gold-light">
                         {formatCOP(finalPrice)}
                       </span>
                       {discount && (
-                        <span className="text-xs text-appy-white-tech/40 line-through">
+                        <span className="text-xs text-bedoya-white/40 line-through">
                           {formatCOP(product.price)}
                         </span>
                       )}
@@ -228,7 +228,7 @@ export default async function HomePage() {
       </section>
 
       {/* CARRUSELES POR CATEGORÍA (estilo Netflix) */}
-      <section className="bg-appy-blue-deep/40 py-16">
+      <section className="bg-bedoya-navy/40 py-16">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {appyCategories.map((cat) => {
             const products = groupedByCategory[cat.slug] || [];
@@ -243,7 +243,7 @@ export default async function HomePage() {
                   </h3>
                   <Link
                     href={`/catalogo?cat=${cat.slug}`}
-                    className="text-sm font-semibold text-appy-cyan-digital hover:text-white transition"
+                    className="text-sm font-semibold text-bedoya-gold-light hover:text-white transition"
                   >
                     Ver todos →
                   </Link>
@@ -253,16 +253,16 @@ export default async function HomePage() {
                   {products.map((product) => {
                     const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
                     const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-                    const mainImage = product.images[0] || "/appygo-logo.png";
+                    const mainImage = product.images[0] || "/logo-bedoya.png";
 
                     return (
                       <article
                         key={product.id}
-                        className="group relative flex w-[180px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 transition hover:-translate-y-1 hover:border-appy-cyan-digital/40 sm:w-[220px]"
+                        className="group relative flex w-[180px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-bedoya-gold-light/15 bg-bedoya-navy/60 transition hover:-translate-y-1 hover:border-bedoya-gold-light/40 sm:w-[220px]"
                       >
                         <Link
                           href={`/producto/${product.slug}`}
-                          className="relative block aspect-[3/4] overflow-hidden bg-appy-blue-deep"
+                          className="relative block aspect-[3/4] overflow-hidden bg-bedoya-navy"
                         >
                           <Image
                             src={mainImage}
@@ -272,7 +272,7 @@ export default async function HomePage() {
                             className="object-cover transition duration-500 group-hover:scale-105"
                           />
                           {discount && (
-                            <span className="absolute left-3 top-3 rounded-full bg-appy-cyan-digital px-2.5 py-1 text-xs font-bold text-appy-blue-deep shadow-md">
+                            <span className="absolute left-3 top-3 rounded-full bg-bedoya-gold-light px-2.5 py-1 text-xs font-bold text-bedoya-navy shadow-md">
                               -{discount}%
                             </span>
                           )}
@@ -280,17 +280,17 @@ export default async function HomePage() {
 
                         <div className="flex flex-1 flex-col p-4">
                           <Link href={`/producto/${product.slug}`}>
-                            <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-appy-cyan-digital">
+                            <h3 className="line-clamp-2 text-sm font-semibold text-white transition group-hover:text-bedoya-gold-light">
                               {product.name}
                             </h3>
                           </Link>
 
                           <div className="mt-2 flex items-baseline gap-2">
-                            <span className="text-base font-bold text-appy-cyan-digital">
+                            <span className="text-base font-bold text-bedoya-gold-light">
                               {formatCOP(finalPrice)}
                             </span>
                             {discount && (
-                              <span className="text-xs text-appy-white-tech/40 line-through">
+                              <span className="text-xs text-bedoya-white/40 line-through">
                                 {formatCOP(product.price)}
                               </span>
                             )}
@@ -311,7 +311,7 @@ export default async function HomePage() {
       {/* BENEFICIOS DIGITALES */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          ¿Por qué APPYGO?
+          ¿Por qué Inversiones Bedoya?
         </h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {digitalBenefits.map((b) => {
@@ -319,13 +319,13 @@ export default async function HomePage() {
             return (
               <div
                 key={b.title}
-                className="rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-5 transition hover:border-appy-cyan-digital/40"
+                className="rounded-2xl border border-bedoya-gold-light/15 bg-bedoya-navy/60 p-5 transition hover:border-bedoya-gold-light/40"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-appy-cyan-digital/10 text-appy-cyan-digital">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-bedoya-gold-light/10 text-bedoya-gold-light">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 text-sm font-bold text-white">{b.title}</h3>
-                <p className="mt-1 text-sm text-appy-white-tech/60">{b.text}</p>
+                <p className="mt-1 text-sm text-bedoya-white/60">{b.text}</p>
               </div>
             );
           })}
@@ -334,18 +334,18 @@ export default async function HomePage() {
 
       {/* CTA FINAL */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-appy-blue-electric to-appy-cyan-digital text-white">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-bedoya-gold to-bedoya-gold-light text-white">
           <FloatingDigital count={4} className="opacity-20" />
           <div className="relative z-10 grid items-center gap-8 p-8 md:grid-cols-2 md:p-12">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">Activa tu mundo digital</h2>
               <p className="mt-2 text-white/90">
-                Más digital, más fácil, más APPYGO. Encuentra lo que necesitas en un solo clic.
+                Más digital, más fácil, más Inversiones Bedoya. Encuentra lo que necesitas en un solo clic.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-appy-blue-deep px-5 py-3 text-sm font-semibold text-white transition hover:bg-appy-blue-deep/80"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-bedoya-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-bedoya-navy/80"
                 >
                   Ver catálogo
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -362,8 +362,8 @@ export default async function HomePage() {
             </div>
             <div className="flex items-center justify-center">
               <Image
-                src="/appygo-logo.png"
-                alt="APPYGO"
+                src="/logo-bedoya.png"
+                alt="Inversiones Bedoya"
                 width={140}
                 height={140}
                 className="h-28 w-28 object-contain drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]"

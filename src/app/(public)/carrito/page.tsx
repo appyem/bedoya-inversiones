@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -31,16 +31,16 @@ export default function CartPage() {
   if (itemCount === 0) {
     return (
       <section className="mx-auto w-full max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-appy-cyan-digital/10">
-          <ShoppingBag className="h-12 w-12 text-appy-cyan-digital" />
+        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-bedoya-gold-light/10">
+          <ShoppingBag className="h-12 w-12 text-bedoya-gold-light" />
         </div>
         <h1 className="mt-6 text-2xl font-bold text-white">Tu carrito está vacío</h1>
-        <p className="mt-2 text-appy-white-tech/60">
+        <p className="mt-2 text-bedoya-white/60">
           Parece que aún no has agregado servicios digitales. ¡Explora nuestro catálogo!
         </p>
         <Link
           href="/catalogo"
-          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-appy-cyan-digital px-6 py-3 text-sm font-bold text-appy-blue-deep transition hover:bg-white"
+          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-bedoya-gold-light px-6 py-3 text-sm font-bold text-bedoya-navy transition hover:bg-white"
         >
           <ArrowLeft className="h-4 w-4" />
           Ir al catálogo
@@ -52,7 +52,7 @@ export default function CartPage() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-white">
-        Tu Carrito <span className="text-appy-cyan-digital">({itemCount} {itemCount === 1 ? "servicio" : "servicios"})</span>
+        Tu Carrito <span className="text-bedoya-gold-light">({itemCount} {itemCount === 1 ? "servicio" : "servicios"})</span>
       </h1>
 
       <div className="grid gap-8 lg:grid-cols-3">
@@ -62,10 +62,10 @@ export default function CartPage() {
             {items.map((item) => (
               <div
                 key={item.productId}
-                className="flex flex-col gap-4 rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col gap-4 rounded-2xl border border-bedoya-gold-light/15 bg-bedoya-navy/60 p-4 sm:flex-row sm:items-center"
               >
                 {/* Imagen */}
-                <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-appy-blue-deep">
+                <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-bedoya-navy">
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -78,21 +78,21 @@ export default function CartPage() {
                 <div className="flex flex-1 flex-col justify-between sm:flex-row sm:items-center">
                   <div className="flex-1">
                     <h3 className="font-semibold text-white">{item.name}</h3>
-                    <p className="text-sm text-appy-white-tech/60">SKU: {item.sku}</p>
+                    <p className="text-sm text-bedoya-white/60">SKU: {item.sku}</p>
                     {item.customization && (
-                      <p className="mt-1 text-xs text-appy-cyan-digital">
+                      <p className="mt-1 text-xs text-bedoya-gold-light">
                         Personalizado: {item.customization.name && `Nombre: ${item.customization.name}`}
                       </p>
                     )}
                   </div>
 
                   <div className="mt-4 flex items-center justify-between sm:mt-0 sm:flex-col sm:items-end sm:gap-2">
-                    <p className="font-bold text-appy-cyan-digital">{formatCOP(item.price)}</p>
+                    <p className="font-bold text-bedoya-gold-light">{formatCOP(item.price)}</p>
                     
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity - 1, 999)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-appy-cyan-digital/30 text-white transition hover:bg-appy-cyan-digital/10"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-bedoya-gold-light/30 text-white transition hover:bg-bedoya-gold-light/10"
                         aria-label="Disminuir cantidad"
                       >
                         <Minus className="h-4 w-4" />
@@ -102,7 +102,7 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity + 1, 999)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-appy-cyan-digital/30 text-white transition hover:bg-appy-cyan-digital/10"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-bedoya-gold-light/30 text-white transition hover:bg-bedoya-gold-light/10"
                         aria-label="Aumentar cantidad"
                       >
                         <Plus className="h-4 w-4" />
@@ -115,7 +115,7 @@ export default function CartPage() {
                     className="mt-4 sm:mt-0 sm:ml-4"
                     aria-label="Eliminar servicio"
                   >
-                    <Trash2 className="h-5 w-5 text-appy-white-tech/60 transition hover:text-red-400" />
+                    <Trash2 className="h-5 w-5 text-bedoya-white/60 transition hover:text-red-400" />
                   </button>
                 </div>
               </div>
@@ -124,7 +124,7 @@ export default function CartPage() {
 
           <button
             onClick={clearCart}
-            className="mt-6 text-sm font-medium text-appy-white-tech/60 underline transition hover:text-red-400"
+            className="mt-6 text-sm font-medium text-bedoya-white/60 underline transition hover:text-red-400"
           >
             Vaciar carrito completo
           </button>
@@ -132,30 +132,30 @@ export default function CartPage() {
 
         {/* Resumen de Activación */}
         <div className="lg:col-span-1">
-          <div className="sticky top-24 rounded-2xl border border-appy-cyan-digital/15 bg-appy-blue-deep/60 p-6 shadow-xl">
+          <div className="sticky top-24 rounded-2xl border border-bedoya-gold-light/15 bg-bedoya-navy/60 p-6 shadow-xl">
             <h2 className="text-lg font-bold text-white">Resumen de activación</h2>
             
             <div className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between text-appy-white-tech/70">
+              <div className="flex justify-between text-bedoya-white/70">
                 <span>Subtotal</span>
                 <span>{formatCOP(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-appy-white-tech/70">
+              <div className="flex justify-between text-bedoya-white/70">
                 <span>Entrega digital</span>
-                <span className="font-semibold text-appy-cyan-digital">Gratuita</span>
+                <span className="font-semibold text-bedoya-gold-light">Gratuita</span>
               </div>
-              <div className="border-t border-appy-cyan-digital/10 pt-3">
+              <div className="border-t border-bedoya-gold-light/10 pt-3">
                 <div className="flex justify-between text-base font-bold text-white">
                   <span>Total a activar</span>
                   <span>{formatCOP(total)}</span>
                 </div>
-                <p className="mt-1 text-xs text-appy-white-tech/50">Impuestos incluidos</p>
+                <p className="mt-1 text-xs text-bedoya-white/50">Impuestos incluidos</p>
               </div>
             </div>
 
             <Link
               href="/checkout"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-appy-cyan-digital px-6 py-3.5 text-sm font-bold text-appy-blue-deep shadow-lg transition hover:bg-white"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-bedoya-gold-light px-6 py-3.5 text-sm font-bold text-bedoya-navy shadow-lg transition hover:bg-white"
             >
               <Zap className="h-4 w-4" />
               Activar servicios
@@ -163,7 +163,7 @@ export default function CartPage() {
 
             <Link
               href="/catalogo"
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-appy-cyan-digital/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-appy-cyan-digital/10"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-bedoya-gold-light/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-bedoya-gold-light/10"
             >
               <ArrowLeft className="h-4 w-4" />
               Seguir explorando

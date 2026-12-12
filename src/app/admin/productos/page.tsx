@@ -1,143 +1,169 @@
-'use client';
+﻿"use client";
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { getAllProductsForAdmin, deleteProduct } from '@/services/admin/products';
-import { Product } from '@/lib/types';
-import { formatCOP } from '@/lib/utils/format';
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import { getAllProductsForAdmin, deleteProduct, updateProduct } from "@/services/admin/products";
+import { getActiveCategories } from "@/services/categories";
+import type { Product, Category } from "@/lib/types";
+import { formatCOP } from "@/lib/utils/format";
 
-const APPYGO_CATEGORIES: Record<string, string> = {
-  streaming: '🎬 Streaming',
-  music: '🎵 Música',
-  gaming: '🎮 Gaming',
-  software: '💻 Software',
-  education: '📚 Educación',
-  fitness: '💪 Fitness',
-  productivity: '⚡ Productividad',
-  entertainment: '🎭 Entretenimiento',
-};
-
-export default function ProductsPage() {
+export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
-    loadProducts();
+    const loadData = async () => {
+      try {
+        const [prods, cats] = await Promise.all([
+          getAllProductsForAdmin(),
+          getActiveCategories(),
+        ]);
+
+        // Convertir array de categorías a mapa para lookup rápido
+        const catMap: Record<string, string> = {};
+        cats.forEach((c: Category) => { catMap[c.id] = c.name; });
+
+        setProducts(prods);
+        setCategories(catMap);
+      } catch (error) {
+        console.error("[admin/products] Error al cargar datos:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadData();
   }, []);
 
-  const loadProducts = async () => {
+  const handleToggleActive = async (product: Product) => {
     try {
-      const data = await getAllProductsForAdmin();
-      setProducts(data);
-    } catch (error) {
-      console.error('Error loading products:', error);
-    } finally {
-      setIsLoading(false);
+      await updateProduct(product.id, { isActive: !product.isActive });
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id ? { ...p, isActive: !p.isActive } : p
+        )
+      );
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Error al actualizar producto";
+      alert(message);
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`¿Estás seguro de eliminar "${name}"?`)) return;
-    
+  const handleDelete = async (productId: string) => {
+    if (!confirm("¿Está seguro de eliminar este producto? Esta acción no se puede deshacer.")) return;
+
+    setDeletingId(productId);
     try {
-      await deleteProduct(id);
-      setProducts(products.filter(p => p.id !== id));
-    } catch (error) {
-      console.error('Error deleting product:', error);
-      alert('Error al eliminar el producto');
+      await deleteProduct(productId);
+      setProducts((prev) => prev.filter((p) => p.id !== productId));
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Error al eliminar producto";
+      alert(message);
+    } finally {
+      setDeletingId(null);
     }
   };
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <p className="text-appy-white-tech/60">Cargando productos...</p>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-bedoya-gold" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-appy-cyan-digital">Productos APPYGO</h1>
-        <Link
-          href="/admin/productos/nuevo"
-          className="bg-appy-cyan-digital text-appy-blue-deep font-bold px-6 py-3 rounded-lg hover:bg-appy-cyan-digital/90"
-        >
-          + Nuevo Producto
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-white">Productos</h1>
+        <Link href="/admin/productos/nuevo" className="btn-primary">
+          <Plus className="h-4 w-4" /> Nuevo producto
         </Link>
       </div>
 
       {products.length === 0 ? (
-        <div className="text-center py-16 bg-appy-blue-deep rounded-xl border border-appy-cyan-digital/20">
-          <p className="text-appy-white-tech/60 mb-4">No hay productos registrados</p>
-          <Link
-            href="/admin/productos/nuevo"
-            className="inline-block bg-appy-cyan-digital text-appy-blue-deep font-bold px-6 py-3 rounded-lg hover:bg-appy-cyan-digital/90"
-          >
-            Crear primer producto
-          </Link>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-bedoya-gold/20 bg-bedoya-navy/40 py-16 text-center">
+          <p className="text-lg font-semibold text-white">No hay productos registrados</p>
+          <p className="mt-1 text-sm text-white/60">Crea tu primer producto para comenzar.</p>
         </div>
       ) : (
-        <div className="grid gap-4">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20 hover:border-appy-cyan-digital/40 transition"
-            >
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-sm bg-appy-cyan-digital/20 text-appy-cyan-digital px-3 py-1 rounded-full">
-                      {APPYGO_CATEGORIES[product.categoryId] || product.categoryId}
-                    </span>
-                    {!product.isActive && (
-                      <span className="text-sm bg-red-500/20 text-red-400 px-3 py-1 rounded-full">
-                        Inactivo
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-1">{product.name}</h3>
-                  <p className="text-appy-white-tech/60 text-sm mb-3">{product.description}</p>
-                  <div className="flex gap-6 text-sm">
-                    <div>
-                      <span className="text-appy-white-tech/60">Precio: </span>
-                      <span className="text-appy-cyan-digital font-semibold">
-                        {formatCOP(product.promotionalPrice || product.price)}
-                      </span>
-                      {product.promotionalPrice && product.promotionalPrice < product.price && (
-                        <span className="text-appy-white-tech/40 line-through ml-2">
-                          {formatCOP(product.price)}
+        <div className="overflow-hidden rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 shadow-xl">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="border-b border-bedoya-gold/10 bg-bedoya-navy/80">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white/60">Producto</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-white/60">Categoría</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Precio</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Stock</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white/60">Estado</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-white/60">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-bedoya-gold/10">
+                {products.map((product) => (
+                  <tr key={product.id} className="transition hover:bg-bedoya-gold/5">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-white">{product.name}</p>
+                      <p className="text-xs text-white/50">SKU: {product.sku}</p>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-white/70">
+                      {categories[product.categoryId] || product.categoryId}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm text-white">
+                      {formatCOP(product.price)}
+                      {product.promotionalPrice && product.promotionalPrice > 0 && (
+                        <span className="ml-2 text-xs text-bedoya-gold line-through">
+                          {formatCOP(product.promotionalPrice)}
                         </span>
                       )}
-                    </div>
-                    <div>
-                      <span className="text-appy-white-tech/60">Stock: </span>
-                      <span className="text-white font-semibold">{product.stock}</span>
-                    </div>
-                    <div>
-                      <span className="text-appy-white-tech/60">Duración: </span>
-                      <span className="text-white font-semibold">{product.planDuration} meses</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Link
-                    href={`/admin/productos/${product.id}`}
-                    className="px-4 py-2 bg-appy-blue-deep border border-appy-cyan-digital/30 text-white rounded-lg hover:bg-appy-cyan-digital/10"
-                  >
-                    Editar
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(product.id, product.name)}
-                    className="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30"
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm text-white">
+                      {product.stock}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        onClick={() => handleToggleActive(product)}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                          product.isActive
+                            ? "bg-green-500/10 text-green-400 border border-green-500/30"
+                            : "bg-red-500/10 text-red-400 border border-red-500/30"
+                        }`}
+                      >
+                        {product.isActive ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                        {product.isActive ? "Activo" : "Inactivo"}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/admin/productos/${product.id}`}
+                          className="rounded-lg border border-bedoya-gold/20 p-1.5 text-white transition hover:bg-bedoya-gold/10"
+                          title="Editar"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Link>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          disabled={deletingId === product.id}
+                          className="rounded-lg border border-red-500/20 p-1.5 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                          title="Eliminar"
+                        >
+                          {deletingId === product.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
-import { collection, doc, getDoc, getDocs, updateDoc, deleteDoc, query, orderBy } from "firebase/firestore";
-import { db } from "@/lib/firebase/client";
+﻿import { doc, getDoc, collection, getDocs, query, where, orderBy, updateDoc, deleteDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase/client"; // ✅ ESTA LÍNEA ES CRÍTICA
 import type { Order, OrderStatus } from "@/lib/types";
 
 /**

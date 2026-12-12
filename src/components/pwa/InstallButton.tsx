@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -91,7 +91,7 @@ export function InstallButton() {
     return (
       <div className="fixed bottom-20 left-4 right-4 z-[9999] rounded-2xl border border-brand-neutral-200 bg-white p-5 shadow-2xl md:left-auto md:right-4 md:max-w-sm">
         <div className="mb-3 flex items-start justify-between">
-          <h3 className="text-sm font-bold text-brand-purple-900">Instalar APPYGO en tu iPhone</h3>
+          <h3 className="text-sm font-bold text-brand-purple-900">Instalar Inversiones Bedoya en tu iPhone</h3>
           <button onClick={() => setShowIOSInstructions(false)} className="text-brand-neutral-400 hover:text-brand-purple-900">
             <X className="h-4 w-4" />
           </button>

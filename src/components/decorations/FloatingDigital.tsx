@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface FloatingDigitalProps {
   count?: number;
@@ -21,7 +21,6 @@ interface FloatingLogo {
   rotateZ: number;
 }
 
-// ✅ Función pura generadora: se llama UNA SOLA VEZ al montar (inicialización perezosa)
 function generateFloatingLogos(count: number): FloatingLogo[] {
   return Array.from({ length: count }, (_, i) => ({
     id: i,
@@ -38,8 +37,17 @@ function generateFloatingLogos(count: number): FloatingLogo[] {
 }
 
 export function FloatingDigital({ count = 6, className = "" }: FloatingDigitalProps) {
-  // ✅ useState con inicialización perezosa: Math.random() solo se ejecuta al montar
-  const [items] = useState(() => generateFloatingLogos(count));
+  const [items, setItems] = useState<FloatingLogo[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    setItems(generateFloatingLogos(count));
+  }, [count]);
+
+  if (!isMounted || items.length === 0) {
+    return <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} />;
+  }
 
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
@@ -57,11 +65,11 @@ export function FloatingDigital({ count = 6, className = "" }: FloatingDigitalPr
             animationDelay: `${item.delay}s`,
             transform: `perspective(800px) rotateX(${item.rotateX}deg) rotateY(${item.rotateY}deg) rotateZ(${item.rotateZ}deg)`,
             transformStyle: "preserve-3d",
-            filter: "drop-shadow(0 10px 20px rgba(17, 103, 232, 0.3))",
+            filter: "drop-shadow(0 10px 20px rgba(212, 175, 55, 0.3))",
           }}
         >
           <Image
-            src="/appygo-logo.png"
+            src="/logo-bedoya.png"
             alt=""
             width={item.size}
             height={item.size}

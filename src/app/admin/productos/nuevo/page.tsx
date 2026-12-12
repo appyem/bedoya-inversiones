@@ -1,357 +1,182 @@
-'use client';
+﻿"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import Image from 'next/image';
-import { createProduct, getAllProductsForAdmin } from '@/services/admin/products';
-import { Upload, X } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { createProduct } from "@/services/admin/products";
+import { getActiveCategories } from "@/services/categories";
+import type { Category } from "@/lib/types";
+import { Upload, X, Loader2 } from "lucide-react";
 
-const APPYGO_CATEGORIES = [
-  { id: 'streaming', name: ' APPYGO PLAY', description: 'Netflix, Disney+, HBO, etc.' },
-  { id: 'deportes', name: '⚽ APPYGO SPORTS', description: 'Deportes en vivo' },
-  { id: 'musica', name: '🎵 APPYGO MUSIC', description: 'Spotify, Apple Music, etc.' },
-  { id: 'productividad', name: '🛠️ APPYGO TOOLS', description: 'Office 365, Adobe, etc.' },
-  { id: 'ia', name: ' APPYGO AI', description: 'ChatGPT, Midjourney, etc.' },
-  { id: 'educacion', name: '📚 APPYGO LEARN', description: 'Cursos online, certificaciones' },
-  { id: 'gaming', name: '🎮 APPYGO GAMING', description: 'Xbox Game Pass, PlayStation Plus, etc.' },
-  { id: 'especiales', name: '🎁 APPYGO BOX', description: 'Combos y productos especiales' },
-];
+const productSchema = z.object({
+  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  categoryId: z.string().min(1, "Seleccione una categoría"),
+  price: z.coerce.number().positive("El precio debe ser mayor a cero"),
+  promotionalPrice: z.coerce.number().optional(),
+  sku: z.string().min(1, "El SKU es obligatorio"),
+  stock: z.coerce.number().int().nonnegative("El stock no puede ser negativo"),
+  images: z.array(z.string()).min(1, "Agregue al menos una imagen"),
+  allowsCustomization: z.boolean().default(false),
+});
 
-const PLAN_DURATIONS = [
-  { value: 1, label: '1 mes' },
-  { value: 2, label: '2 meses' },
-  { value: 3, label: '3 meses' },
-  { value: 6, label: '6 meses' },
-  { value: 8, label: '8 meses' },
-  { value: 12, label: '12 meses' },
-];
-
-// Función para comprimir y convertir a Base64 (igual que en editar)
-const compressAndConvertToBase64 = (file: File, maxWidth = 800, quality = 0.7): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event: ProgressEvent<FileReader>) => {
-      const img = document.createElement('img');
-      img.src = event.target?.result as string;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('No se pudo obtener el contexto del canvas'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        const base64 = canvas.toDataURL('image/jpeg', quality);
-        resolve(base64);
-      };
-      img.onerror = (error) => reject(error);
-    };
-    reader.onerror = (error) => reject(error);
-  });
-};
+type ProductFormValues = z.infer<typeof productSchema>;
 
 export default function NewProductPage() {
   const router = useRouter();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasPromotionalPrice, setHasPromotionalPrice] = useState(false);
-  
-  // Estado del formulario
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    categoryId: 'streaming',
-    price: 0,
-    promotionalPrice: 0,
-    stock: 0,
-    sku: '',
-    planDuration: 1,
-    isActive: true,
-    allowsCustomization: false,
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<ProductFormValues>({
+    resolver: zodResolver(productSchema),
+    defaultValues: {
+      allowsCustomization: false,
+      images: [],
+    },
   });
 
-  // Estado para imágenes
-  const [images, setImages] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const data = await getActiveCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error("[new-product] Error al cargar categorías:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadCategories();
+  }, []);
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const newImages = [...images, ...files].slice(0, 5); // Máximo 5 imágenes
-    setImages(newImages);
-    const previews = newImages.map((file) => URL.createObjectURL(file));
-    setImagePreviews(previews);
-  };
-
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index));
-    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // 1. Validar que haya al menos una imagen (opcional, pero recomendado)
-    if (images.length === 0) {
-      alert('Por favor sube al menos una imagen del servicio.');
-      return;
-    }
-
-    // 2. Validar SKU Único
+  const onSubmit = async (data: ProductFormValues) => {
     setIsSubmitting(true);
     try {
-      const allProducts = await getAllProductsForAdmin();
-      const skuExists = allProducts.some((p) => p.sku.toLowerCase() === formData.sku.toLowerCase());
-      
-      if (skuExists) {
-        alert(`❌ El SKU "${formData.sku}" ya está en uso. Por favor usa uno diferente.`);
-        setIsSubmitting(false);
-        return;
-      }
-
-      // 3. Comprimir imágenes
-      const base64Images = await Promise.all(
-        images.map((file) => compressAndConvertToBase64(file))
-      );
-
-      // 4. Crear producto
       await createProduct({
-        name: formData.name,
-        description: formData.description,
-        categoryId: formData.categoryId,
-        price: formData.price,
-        promotionalPrice: hasPromotionalPrice && formData.promotionalPrice > 0 ? formData.promotionalPrice : undefined,
-        stock: formData.stock,
-        sku: formData.sku,
-        images: base64Images,
-        planDuration: formData.planDuration,
-        isActive: formData.isActive,
-        allowsCustomization: formData.allowsCustomization,
+        ...data,
+        images: imageUrls,
+        isActive: true,
       });
-
-      router.push('/admin/productos');
-    } catch (error) {
-      console.error('Error creating product:', error);
-      alert('Error al crear el producto. Verifica los datos e inténtalo de nuevo.');
+      router.push("/admin/productos");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Error al crear producto";
+      alert(message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-bedoya-gold" />
+      </div>
+    );
+  }
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Link
-        href="/admin/productos"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-appy-white-tech/60 transition hover:text-appy-cyan-digital"
-      >
-        ← Volver a servicios
-      </Link>
+    <div>
+      <h1 className="mb-6 text-2xl font-bold text-white">Nuevo Producto</h1>
 
-      <h1 className="text-3xl font-bold text-appy-cyan-digital mb-8">Nuevo Servicio APPYGO</h1>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
+        {/* Nombre */}
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-white">Nombre del producto</label>
+          <input {...register("name")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+          {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+        </div>
 
-      <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
-        {/* Información Básica */}
-        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Información Básica</h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Nombre del servicio *</label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-                placeholder="Ej: Netflix Premium 1 Mes"
-              />
-            </div>
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Descripción *</label>
-              <textarea
-                required
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={4}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-                placeholder="Describe el servicio, dispositivos compatibles, beneficios..."
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-appy-white-tech/80 mb-2">Categoría APPYGO *</label>
-                <select
-                  value={formData.categoryId}
-                  onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                  className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-                >
-                  {APPYGO_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-appy-white-tech/80 mb-2">SKU (Único) *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.sku}
-                  onChange={(e) => setFormData({ ...formData, sku: e.target.value.toUpperCase() })}
-                  className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white font-mono uppercase"
-                  placeholder="Ej: NET-1M-PREM"
-                />
-                <p className="text-xs text-appy-white-tech/50 mt-1">Debe ser único en todo el sistema.</p>
-              </div>
-            </div>
+        {/* Descripción */}
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-white">Descripción</label>
+          <textarea {...register("description")} rows={3} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+          {errors.description && <p className="mt-1 text-xs text-red-400">{errors.description.message}</p>}
+        </div>
+
+        {/* Categoría */}
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-white">Categoría</label>
+          <select {...register("categoryId")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none">
+            <option value="">Seleccione una categoría</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>{cat.name}</option>
+            ))}
+          </select>
+          {errors.categoryId && <p className="mt-1 text-xs text-red-400">{errors.categoryId.message}</p>}
+        </div>
+
+        {/* Precio y Precio Promocional */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-white">Precio (COP)</label>
+            <input type="number" {...register("price")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+            {errors.price && <p className="mt-1 text-xs text-red-400">{errors.price.message}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-white">Precio promocional (opcional)</label>
+            <input type="number" {...register("promotionalPrice")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
           </div>
         </div>
 
-        {/* Precio, Stock y Duración */}
-        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Precio, Stock y Duración</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Precio normal (COP) *</label>
-              <input
-                type="number"
-                required
-                min="0"
-                step="1000"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: parseInt(e.target.value) || 0 })}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Precio promocional (COP)</label>
-              <input
-                type="number"
-                min="0"
-                step="1000"
-                value={formData.promotionalPrice}
-                onChange={(e) => setFormData({ ...formData, promotionalPrice: parseInt(e.target.value) || 0 })}
-                disabled={!hasPromotionalPrice}
-                className={`w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white ${!hasPromotionalPrice ? 'opacity-50 cursor-not-allowed' : ''}`}
-              />
-            </div>
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Stock (códigos) *</label>
-              <input
-                type="number"
-                required
-                min="0"
-                value={formData.stock}
-                onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) || 0 })}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-appy-white-tech/80 mb-2">Duración del plan *</label>
-              <select
-                value={formData.planDuration}
-                onChange={(e) => setFormData({ ...formData, planDuration: parseInt(e.target.value) })}
-                className="w-full bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded-lg px-4 py-2 text-white"
-              >
-                {PLAN_DURATIONS.map((plan) => (
-                  <option key={plan.value} value={plan.value}>{plan.label}</option>
-                ))}
-              </select>
-            </div>
+        {/* SKU y Stock */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-white">SKU</label>
+            <input {...register("sku")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+            {errors.sku && <p className="mt-1 text-xs text-red-400">{errors.sku.message}</p>}
           </div>
-          <div className="mt-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hasPromotionalPrice}
-                onChange={(e) => {
-                  setHasPromotionalPrice(e.target.checked);
-                  if (!e.target.checked) setFormData({ ...formData, promotionalPrice: 0 });
-                }}
-                className="w-4 h-4 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
-              />
-              <span className="text-appy-white-tech/80">Activar precio promocional</span>
-            </label>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-white">Stock</label>
+            <input type="number" {...register("stock")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+            {errors.stock && <p className="mt-1 text-xs text-red-400">{errors.stock.message}</p>}
           </div>
         </div>
 
-        {/* Imágenes */}
-        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Imágenes del Servicio</h2>
-          <div className="space-y-4">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-appy-cyan-digital/30 bg-appy-blue-deep/40 p-6 transition hover:border-appy-cyan-digital hover:bg-appy-cyan-digital/5">
-              <Upload className="mb-2 h-8 w-8 text-appy-cyan-digital" />
-              <span className="text-sm font-medium text-white">Haz clic para subir imágenes</span>
-              <span className="mt-1 text-xs text-appy-white-tech/50">Se comprimen automáticamente (máx. 5 imágenes)</span>
-              <input type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" />
-            </label>
-            
-            {imagePreviews.length > 0 && (
-              <div className="grid grid-cols-3 gap-3">
-                {imagePreviews.map((preview, index) => (
-                  <div key={index} className="relative aspect-square overflow-hidden rounded-lg border border-appy-cyan-digital/20">
-                    <Image src={preview} alt={`Preview ${index + 1}`} fill className="object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(index)}
-                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white transition hover:bg-red-600"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Imágenes (placeholder - implementar upload real posteriormente) */}
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-white">URLs de imágenes (separadas por coma)</label>
+          <input
+            placeholder="https://ejemplo.com/img1.jpg, https://ejemplo.com/img2.jpg"
+            onChange={(e) => {
+              const urls = e.target.value.split(",").map(u => u.trim()).filter(Boolean);
+              setImageUrls(urls);
+              setValue("images", urls);
+            }}
+            className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none"
+          />
+          {errors.images && <p className="mt-1 text-xs text-red-400">{errors.images.message}</p>}
+          {imageUrls.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {imageUrls.map((url, i) => (
+                <div key={i} className="relative h-16 w-16 overflow-hidden rounded-lg border border-bedoya-gold/20">
+                  <img src={url} alt="" className="h-full w-full object-cover" />
+                  <button type="button" onClick={() => {
+                    const newUrls = imageUrls.filter((_, idx) => idx !== i);
+                    setImageUrls(newUrls);
+                    setValue("images", newUrls);
+                  }} className="absolute right-0 top-0 bg-red-500 p-0.5 text-white"><X className="h-3 w-3" /></button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Opciones */}
-        <div className="bg-appy-blue-deep p-6 rounded-xl border border-appy-cyan-digital/20">
-          <h2 className="text-xl font-semibold text-white mb-4">Opciones</h2>
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
-              />
-              <span className="text-appy-white-tech/80">Servicio activo (visible en la tienda)</span>
-            </label>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.allowsCustomization}
-                onChange={(e) => setFormData({ ...formData, allowsCustomization: e.target.checked })}
-                className="w-5 h-5 text-appy-cyan-digital bg-appy-blue-deep/50 border border-appy-cyan-digital/30 rounded focus:ring-appy-cyan-digital"
-              />
-              <span className="text-appy-white-tech/80">Permite personalización (solo APPYGO BOX)</span>
-            </label>
-          </div>
+        {/* Personalización */}
+        <div className="flex items-center gap-2">
+          <input type="checkbox" id="customization" {...register("allowsCustomization")} className="h-4 w-4 accent-bedoya-gold" />
+          <label htmlFor="customization" className="text-sm text-white">Permite personalización</label>
         </div>
 
-        <div className="flex gap-4">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex-1 bg-appy-cyan-digital text-appy-blue-deep font-bold py-3 rounded-lg hover:bg-appy-cyan-digital/90 disabled:opacity-50"
-          >
-            {isSubmitting ? 'Verificando y creando...' : 'Crear Servicio'}
+        {/* Botones */}
+        <div className="flex gap-3 pt-4">
+          <button type="submit" disabled={isSubmitting} className="btn-primary disabled:opacity-50">
+            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Crear producto"}
           </button>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="flex-1 bg-appy-blue-deep border border-appy-cyan-digital/30 text-white font-bold py-3 rounded-lg hover:bg-appy-cyan-digital/10"
-          >
-            Cancelar
-          </button>
+          <button type="button" onClick={() => router.back()} className="btn-secondary">Cancelar</button>
         </div>
       </form>
     </div>
