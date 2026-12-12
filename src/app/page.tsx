@@ -31,7 +31,7 @@ const appyCategories = [
 ];
 
 const digitalBenefits = [
-  { icon: Zap, title: "Entrega inmediata", text: "Recibe tu código de activación al instante, en segundos." },
+  { icon: Zap, title: "Entrega garantizada", text: "calidad, confianza y entrega segura." },
   { icon: ShieldCheck, title: "Pago 100% seguro", text: "Transacciones verificadas y protegidas de extremo a extremo." },
   { icon: Clock, title: "Soporte 24/7", text: "Atención por WhatsApp cuando lo necesites, todos los días." },
   { icon: CreditCard, title: "Múltiples medios de pago", text: "Paga contraentrega, transferencia o tarjeta como prefieras." },
@@ -78,14 +78,15 @@ export default async function HomePage() {
               Tu tienda virtual
             </span>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Solo original
+              Productos
               <br />
-              en un solo lugar:
+              Innovadores:
               <span className="text-bedoya-gold-light"> Inversiones Bedoya</span>
             </h1>
             <p className="mt-4 max-w-lg text-base text-bedoya-white/80 sm:text-lg">
-              Streaming, música, deportes, IA, educación, gaming y herramientas digitales.
-              Activa tu mundo digital en un solo lugar, con entrega inmediata y pago seguro.
+              Juguetería, electrónicos, hogar y cocina. 
+              Compra tus productos favoritos con opción de crédito flexible.
+              Inversiones Bedoya: calidad, confianza y entrega segura.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/catalogo" className="btn-primary">
@@ -338,9 +339,9 @@ export default async function HomePage() {
           <FloatingDigital count={4} className="opacity-20" />
           <div className="relative z-10 grid items-center gap-8 p-8 md:grid-cols-2 md:p-12">
             <div>
-              <h2 className="text-2xl font-bold sm:text-3xl">Activa tu mundo digital</h2>
+              <h2 className="text-2xl font-bold sm:text-3xl">Juguetería, electrónicos, hogar y cocina.</h2>
               <p className="mt-2 text-white/90">
-                Más digital, más fácil, más Inversiones Bedoya. Encuentra lo que necesitas en un solo clic.
+                Inversiones Bedoya: calidad, confianza y entrega segura.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
