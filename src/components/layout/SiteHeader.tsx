@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Menu, X, Shield, LogOut } from "lucide-react";
+import { ShoppingCart, Home, Menu, X, Shield, LogOut } from "lucide-react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { useCartStore } from "@/stores/cartStore";
@@ -49,6 +49,11 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
+          {/* ✅ BOTÓN INICIO AGREGADO - ESCRITORIO */}
+          <Link href="/" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
+            <Home className="h-4 w-4" /> Inicio
+          </Link>
+
           <Link href="/catalogo" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
             <ShoppingCart className="h-4 w-4" /> Catálogo
           </Link>
@@ -71,7 +76,7 @@ export function SiteHeader() {
             </button>
           )}
 
-          {/* ✅ CARRITO MÁS VISIBLE */}
+          {/* CARRITO */}
           <Link href="/carrito" className="relative flex items-center justify-center rounded-xl border border-bedoya-gold/30 bg-bedoya-gold/10 p-2.5 transition hover:border-bedoya-gold hover:bg-bedoya-gold/20">
             <ShoppingCart className="h-5 w-5 text-bedoya-gold" />
             {cartItemsCount > 0 && (
@@ -89,6 +94,11 @@ export function SiteHeader() {
 
       {isMenuOpen && (
         <div className="border-t border-bedoya-gold/10 bg-bedoya-navy px-4 py-4 md:hidden space-y-3">
+          {/* ✅ BOTÓN INICIO AGREGADO - MÓVIL */}
+          <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
+            <Home className="h-4 w-4 text-bedoya-gold" /> Inicio
+          </Link>
+
           <Link href="/catalogo" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
             <ShoppingCart className="h-4 w-4 text-bedoya-gold" /> Catálogo
           </Link>
