@@ -6,8 +6,11 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const inter = Inter({ subsets: ["latin"] });
 
+const SITE_URL = "https://inversionesbedoya.vercel.app";
+const LOGO_URL = `${SITE_URL}/logo-bedoya.png`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tienda-bedoya.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Inversiones Bedoya - Tu tienda virtual",
   description:
     "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible. Inversiones Bedoya.",
@@ -16,20 +19,21 @@ export const metadata: Metadata = {
   creator: "Inversiones Bedoya",
   publisher: "Inversiones Bedoya",
   icons: {
-    icon: [{ url: "/logo-bedoya.png", type: "image/png" }],
-    apple: [{ url: "/logo-bedoya.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: LOGO_URL, type: "image/png" }],
+    apple: [{ url: LOGO_URL, sizes: "180x180", type: "image/png" }],
+    shortcut: [LOGO_URL],
   },
   openGraph: {
     type: "website",
     locale: "es_CO",
-    url: "https://tienda-bedoya.vercel.app",
+    url: SITE_URL,
     siteName: "Inversiones Bedoya",
     title: "Inversiones Bedoya - Tu tienda virtual",
     description:
       "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible.",
     images: [
       {
-        url: "/logo-bedoya.png",
+        url: LOGO_URL,
         width: 1200,
         height: 630,
         alt: "Inversiones Bedoya - Tu tienda virtual",
@@ -41,7 +45,7 @@ export const metadata: Metadata = {
     title: "Inversiones Bedoya - Tu tienda virtual",
     description:
       "Juguetería, Electrónicos, Hogar, Cocina y más. Productos físicos con opción de crédito flexible.",
-    images: ["/logo-bedoya.png"],
+    images: [LOGO_URL],
   },
 };
 

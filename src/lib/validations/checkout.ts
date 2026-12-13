@@ -8,6 +8,10 @@ export const checkoutSchema = z.object({
   city: z.string().optional().default(""),
   department: z.string().optional().default(""),
   paymentMethod: z.string().min(1, "Seleccione un método de pago"),
+  // ✅ Campos de crédito (opcionales, se validan en el componente)
+  initialPayment: z.coerce.number().min(0, "El abono inicial debe ser mayor a 0").optional(),
+  numberOfInstallments: z.coerce.number().int().min(2, "Mínimo 2 cuotas").max(24, "Máximo 24 cuotas").optional(),
+  frequency: z.enum(["daily", "weekly", "biweekly", "monthly"]).optional(),
 });
 
 export type CheckoutFormData = z.infer<typeof checkoutSchema>;

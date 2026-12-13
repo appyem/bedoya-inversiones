@@ -7,14 +7,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCartStore } from "@/stores/cartStore";
 import { checkoutSchema, type CheckoutFormData } from "@/lib/validations/checkout";
 import { formatCOP } from "@/lib/utils/format";
-import { createCashOrder } from "@/actions/checkout";
+import { createCashOrder, createCreditOrder } from "@/actions/checkout";
 import { Loader2, CreditCard, Banknote, MessageCircle } from "lucide-react";
 
-// ============================================================
-// ✅ NÚMERO DEL VENDEDOR - CAMBIAR AQUÍ CUANDO SE NECESITE
-// Formato: código de país + número, sin espacios ni símbolos
-// ============================================================
 const VENDOR_WHATSAPP = "573147662813";
+
+const FREQUENCY_LABELS: Record<string, string> = {
+  daily: "Diaria",
+  weekly: "Semanal",
+  biweekly: "Quincenal",
+  monthly: "Mensual",
+};
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -27,24 +30,35 @@ export default function CheckoutPage() {
   const shippingCost = 0;
   const total = subtotal + shippingCost;
 
-  const { register, handleSubmit, formState: { errors } } = useForm<CheckoutFormData>({
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       paymentMethod: "Efectivo",
       city: "",
       department: "",
+      frequency: "monthly",
+      initialPayment: 0,
+      numberOfInstallments: 4,
     },
   });
 
-  /**
-   * Construye el mensaje completo del pedido tipo factura/ticket.
-   */
-  const buildWhatsAppMessage = (data: CheckoutFormData, orderId?: string) => {
+  const watchInitialPayment = watch("initialPayment");
+  const watchInstallments = watch("numberOfInstallments");
+
+  const buildWhatsAppMessage = (data: CheckoutFormData, orderId?: string, isCredit: boolean = false) => {
     const itemsList = items
       .map((item, i) => {
         return `▸ ${item.name}\n   SKU: ${item.sku}\n   Cant: ${item.quantity} × ${formatCOP(item.price)} = ${formatCOP(item.price * item.quantity)}`;
       })
       .join("\n\n");
+
+    const creditInfo = isCredit
+      ? `💳 *CRÉDITO*\n` +
+        `• Abono inicial: ${formatCOP(data.initialPayment || 0)}\n` +
+        `• Cuotas: ${data.numberOfInstallments} × ${formatCOP(Math.round((total - (data.initialPayment || 0)) / (data.numberOfInstallments || 1)))}\n` +
+        `• Frecuencia: ${FREQUENCY_LABELS[data.frequency || "monthly"]}\n` +
+        `• Saldo: ${formatCOP(total - (data.initialPayment || 0))}\n\n`
+      : "";
 
     return (
       `━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -62,7 +76,8 @@ export default function CheckoutPage() {
       `• Subtotal: ${formatCOP(subtotal)}\n` +
       `• Envío: ${formatCOP(shippingCost)}\n` +
       `• *TOTAL: ${formatCOP(total)}*\n\n` +
-      `💳 *Forma de pago:* ${data.paymentMethod || "Efectivo"}\n` +
+      creditInfo +
+      `💳 *Forma de pago:* ${isCredit ? "Crédito" : (data.paymentMethod || "Efectivo")}\n` +
       (orderId ? `🔖 *Pedido #:* ${orderId}\n` : "") +
       `━━━━━━━━━━━━━━━━━━━━━━\n\n` +
       `✅ *SOLICITO:*\n` +
@@ -73,20 +88,13 @@ export default function CheckoutPage() {
     );
   };
 
-  /**
-   * Abre WhatsApp NATIVO con el mensaje del pedido.
-   */
   const openNativeWhatsApp = (message: string) => {
     const encodedMessage = encodeURIComponent(message);
-    // ✅ Esquema URI nativo (abre la app instalada)
     const nativeUrl = `whatsapp://send?phone=${VENDOR_WHATSAPP}&text=${encodedMessage}`;
-    // Fallback web
     const webUrl = `https://wa.me/${VENDOR_WHATSAPP}?text=${encodedMessage}`;
 
-    // Intenta abrir app nativa primero
     window.location.href = nativeUrl;
 
-    // Si después de 2 segundos sigue en la página, abre web como fallback
     setTimeout(() => {
       if (document.visibilityState === "visible") {
         window.open(webUrl, "_blank");
@@ -103,39 +111,75 @@ export default function CheckoutPage() {
       return;
     }
 
+    // ✅ Validación de campos de crédito
+    if (paymentType === "credit") {
+      if (!data.initialPayment || data.initialPayment <= 0) {
+        setError("El abono inicial debe ser mayor a 0.");
+        return;
+      }
+      if (!data.numberOfInstallments || data.numberOfInstallments < 2) {
+        setError("Debe seleccionar al menos 2 cuotas.");
+        return;
+      }
+      if (!data.frequency) {
+        setError("Seleccione la frecuencia de pago.");
+        return;
+      }
+      if (data.initialPayment >= total) {
+        setError("El abono inicial debe ser menor al total del pedido.");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
-      // ✅ PASO 1: Construir el mensaje ANTES de crear la orden
-      const message = buildWhatsAppMessage(data);
-
-      // ✅ PASO 2: ABRIR WHATSAPP NATIVO INMEDIATAMENTE
+      const message = buildWhatsAppMessage(data, undefined, paymentType === "credit");
       openNativeWhatsApp(message);
 
-      // ✅ PASO 3: Crear la orden en la base de datos
       let orderIdDisplay = "PENDIENTE";
       try {
-        const result = await createCashOrder({
-          ...data,
-          items,
-          paymentMethod: data.paymentMethod || "Efectivo",
-        });
+        if (paymentType === "credit") {
+          const result = await createCreditOrder({
+            fullName: data.fullName,
+            phone: data.phone,
+            idNumber: data.idNumber,
+            address: data.address,
+            department: data.department,
+            city: data.city,
+            items,
+            initialPayment: data.initialPayment || 0,
+            numberOfInstallments: data.numberOfInstallments || 4,
+            frequency: data.frequency || "monthly",
+          });
 
-        if (result.success && result.orderId) {
-          orderIdDisplay = result.orderId.slice(-6).toUpperCase();
-        } else if (!result.success) {
-          console.warn("[checkout] Orden no creada en BD:", result.error);
+          if (result.success && result.orderId) {
+            orderIdDisplay = result.orderId.slice(-6).toUpperCase();
+          } else if (!result.success) {
+            console.warn("[checkout] Crédito no creado:", result.error);
+          }
+        } else {
+          const result = await createCashOrder({
+            ...data,
+            items,
+            paymentMethod: data.paymentMethod || "Efectivo",
+          });
+
+          if (result.success && result.orderId) {
+            orderIdDisplay = result.orderId.slice(-6).toUpperCase();
+          } else if (!result.success) {
+            console.warn("[checkout] Orden no creada:", result.error);
+          }
         }
       } catch (dbError) {
-        console.error("[checkout] Error creando orden en BD:", dbError);
+        console.error("[checkout] Error en BD:", dbError);
       }
 
-      // ✅ PASO 4: Limpiar y redirigir
       clearCart();
       alert(
-        `✅ Pedido enviado correctamente.\n\n` +
-        `Se abrió WhatsApp con los detalles completos.\n` +
-        `Número de pedido: #${orderIdDisplay}\n\n` +
+        `✅ Pedido ${paymentType === "credit" ? "a crédito" : "de contado"} enviado.\n\n` +
+        `Se abrió WhatsApp con los detalles.\n` +
+        `Número: #${orderIdDisplay}\n\n` +
         `El vendedor confirmará disponibilidad y entrega.`
       );
       router.push("/");
@@ -186,12 +230,6 @@ export default function CheckoutPage() {
         </button>
       </div>
 
-      {paymentType === "credit" && (
-        <div className="mb-6 rounded-xl border border-bedoya-gold/20 bg-bedoya-gold/5 p-4 text-center">
-          <p className="text-sm text-bedoya-gold">⚠️ El pago a crédito estará disponible próximamente. Por ahora selecciona "Contado".</p>
-        </div>
-      )}
-
       {error && (
         <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
           {error}
@@ -236,16 +274,74 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-semibold text-white">Método de pago *</label>
-          <select {...register("paymentMethod")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none">
-            <option value="Efectivo">Efectivo</option>
-            <option value="Transferencia">Transferencia bancaria</option>
-            <option value="Nequi">Nequi</option>
-            <option value="Daviplata">Daviplata</option>
-          </select>
-          {errors.paymentMethod && <p className="mt-1 text-xs text-red-400">{errors.paymentMethod.message}</p>}
-        </div>
+        {/* ✅ Campos de contado */}
+        {paymentType === "cash" && (
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-white">Método de pago *</label>
+            <select {...register("paymentMethod")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia bancaria</option>
+              <option value="Nequi">Nequi</option>
+              <option value="Daviplata">Daviplata</option>
+            </select>
+            {errors.paymentMethod && <p className="mt-1 text-xs text-red-400">{errors.paymentMethod.message}</p>}
+          </div>
+        )}
+
+        {/* ✅ Campos de crédito */}
+        {paymentType === "credit" && (
+          <div className="space-y-4 rounded-xl border border-bedoya-gold/20 bg-bedoya-gold/5 p-4">
+            <h3 className="text-sm font-bold text-bedoya-gold">💳 Configuración de Crédito</h3>
+
+            <div>
+              <label className="mb-1 block text-sm font-semibold text-white">Abono inicial (COP) *</label>
+              <input
+                type="number"
+                {...register("initialPayment")}
+                max={total - 1}
+                className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-white/50">Máximo: {formatCOP(total - 1)}</p>
+              {errors.initialPayment && <p className="mt-1 text-xs text-red-400">{errors.initialPayment.message}</p>}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-white">Número de cuotas *</label>
+                <input
+                  type="number"
+                  {...register("numberOfInstallments")}
+                  min={2}
+                  max={24}
+                  className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none"
+                />
+                {errors.numberOfInstallments && <p className="mt-1 text-xs text-red-400">{errors.numberOfInstallments.message}</p>}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-white">Frecuencia *</label>
+                <select {...register("frequency")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none">
+                  <option value="daily">Diaria</option>
+                  <option value="weekly">Semanal</option>
+                  <option value="biweekly">Quincenal</option>
+                  <option value="monthly">Mensual</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Simulación de cuotas */}
+            {watchInitialPayment && watchInstallments && (
+              <div className="rounded-lg bg-bedoya-navy/60 p-3 text-sm">
+                <p className="text-white/70">
+                  💡 Simulación: {watchInstallments} cuotas de{" "}
+                  <span className="font-bold text-bedoya-gold">
+                    {formatCOP(Math.round((total - watchInitialPayment) / watchInstallments))}
+                  </span>{" "}
+                  {FREQUENCY_LABELS[watch("frequency") || "monthly"].toLowerCase()}s
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Resumen del pedido */}
         <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
@@ -276,7 +372,7 @@ export default function CheckoutPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting || paymentType === "credit"}
+          disabled={isSubmitting}
           className="btn-primary flex w-full items-center justify-center gap-2 disabled:opacity-50"
         >
           {isSubmitting ? (
@@ -284,7 +380,7 @@ export default function CheckoutPage() {
           ) : (
             <>
               <MessageCircle className="h-4 w-4" />
-              Confirmar pedido por WhatsApp
+              Confirmar pedido {paymentType === "credit" ? "a crédito" : "de contado"} por WhatsApp
             </>
           )}
         </button>
