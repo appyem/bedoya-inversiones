@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Home, Menu, X, Shield, LogOut } from "lucide-react";
+import { ShoppingCart, Home, Menu, X, Shield, LogOut, Store } from "lucide-react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { useCartStore } from "@/stores/cartStore";
@@ -56,7 +56,7 @@ export function SiteHeader() {
           </Link>
 
           <Link href="/catalogo" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
-            <ShoppingCart className="h-4 w-4" /> Catálogo
+            <Store className="h-4 w-4" /> Catálogo
           </Link>
 
           {isAdmin && (
@@ -95,27 +95,25 @@ export function SiteHeader() {
             <Home className="h-5 w-5" />
           </Link>
 
-          {/* Catálogo */}
+          {/* ✅ Catálogo con ícono de tienda */}
           <Link href="/catalogo" className="rounded-lg p-2 text-bedoya-white/70 transition hover:text-bedoya-gold">
-            <ShoppingCart className="h-5 w-5" />
+            <Store className="h-5 w-5" />
           </Link>
 
-          {/* Carrito con contador */}
-          <Link href="/carrito" className="relative rounded-lg p-2 text-bedoya-white/70 transition hover:text-bedoya-gold">
-            <ShoppingCart className="h-5 w-5" />
+          {/* ✅ Carrito rediseñado - más visible y destacado */}
+          <Link href="/carrito" className="relative flex items-center justify-center rounded-xl bg-bedoya-gold px-3 py-2 shadow-lg transition hover:bg-bedoya-gold-light">
+            <ShoppingCart className="h-5 w-5 text-bedoya-navy" />
             {cartItemsCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-md ring-2 ring-bedoya-navy">
                 {cartItemsCount}
               </span>
             )}
           </Link>
 
-          {/* ✅ Hamburguesa SOLO para Panel Admin */}
-          {(isAdmin || !isAdmin) && (
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="rounded-lg p-2 text-white">
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          )}
+          {/* Hamburguesa SOLO para Panel Admin */}
+          <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="rounded-lg p-2 text-white transition hover:text-bedoya-gold">
+            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </div>
 
