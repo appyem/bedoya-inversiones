@@ -9,9 +9,13 @@ import { useCartStore } from "@/stores/cartStore";
 import { checkoutSchema, type CheckoutFormData } from "@/lib/validations/checkout";
 import { formatCOP } from "@/lib/utils/format";
 import { createCashOrder } from "@/actions/checkout";
-import { Loader2, CreditCard, Banknote } from "lucide-react";
+import { Loader2, CreditCard, Banknote, MessageCircle } from "lucide-react";
 
-const WHATSAPP_NUMBER = "573234574421";
+// ============================================================
+// ✅ NÚMERO DEL VENDEDOR - CAMBIAR AQUÍ CUANDO SE NECESITE
+// Formato: código de país + número, sin espacios ni símbolos
+// ============================================================
+const VENDOR_WHATSAPP = "573234574421";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -19,14 +23,72 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentType, setPaymentType] = useState<"cash" | "credit">("cash");
 
-  // ✅ FIX: Asegurar que subtotal siempre sea número
   const subtotal = getSubtotal() || 0;
   const shippingCost = 0;
   const total = subtotal + shippingCost;
 
-  const { register, handleSubmit, formState: { errors }, watch } = useForm<CheckoutFormData>({
+  const { register, handleSubmit, formState: { errors } } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
   });
+
+  /**
+   * Construye el mensaje completo del pedido para WhatsApp.
+   */
+  const buildWhatsAppMessage = (data: CheckoutFormData, orderId?: string) => {
+    const itemsList = items
+      .map((item, i) => {
+        return `${i + 1}. ${item.name}\n   SKU: ${item.sku}\n   Cantidad: ${item.quantity}\n   Precio: ${formatCOP(item.price)}\n   Subtotal: ${formatCOP(item.price * item.quantity)}`;
+      })
+      .join("\n\n");
+
+    return (
+      `🛒 *NUEVO PEDIDO - INVERSIONES BEDOYA*\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `📋 *DATOS DEL CLIENTE*\n` +
+      `• Nombre: ${data.fullName}\n` +
+      `• Teléfono: ${data.phone}\n` +
+      `• Cédula: ${data.idNumber}\n` +
+      `• Dirección: ${data.address}\n` +
+      `• Ciudad: ${data.city}, ${data.department}\n\n` +
+      `📦 *PRODUCTOS*\n${itemsList}\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━\n` +
+      `💰 *RESUMEN DE PAGO*\n` +
+      `• Subtotal: ${formatCOP(subtotal)}\n` +
+      `• Envío: ${formatCOP(shippingCost)}\n` +
+      `• *TOTAL: ${formatCOP(total)}*\n\n` +
+      `💳 *Forma de pago:* ${data.paymentMethod || "Efectivo"}\n` +
+      (orderId ? `🔖 *Pedido #:* ${orderId}\n` : "") +
+      `━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `✅ Por favor confirmar:\n` +
+      `1. Disponibilidad de los productos\n` +
+      `2. Fecha y hora de entrega\n` +
+      `3. Datos para el pago (${data.paymentMethod || "Efectivo"})\n\n` +
+      `Quedo atento(a). ¡Gracias! 🙏`
+    );
+  };
+
+  /**
+   * Abre WhatsApp NATIVO con el mensaje del pedido.
+   * Usa esquema whatsapp:// para forzar app nativa en móvil y desktop.
+   */
+  const openNativeWhatsApp = (message: string) => {
+    const encodedMessage = encodeURIComponent(message);
+    // ✅ Esquema URI nativo (abre la app instalada, no WhatsApp Web)
+    const nativeUrl = `whatsapp://send?phone=${VENDOR_WHATSAPP}&text=${encodedMessage}`;
+    // Fallback web por si no tiene la app instalada
+    const webUrl = `https://wa.me/${VENDOR_WHATSAPP}?text=${encodedMessage}`;
+
+    // Intenta abrir app nativa primero
+    window.location.href = nativeUrl;
+
+    // Si después de 1.5 segundos sigue en la página, abre web como fallback
+    setTimeout(() => {
+      // Solo abre web si el usuario no fue redirigido (app no instalada)
+      if (document.visibilityState === "visible") {
+        window.open(webUrl, "_blank");
+      }
+    }, 1500);
+  };
 
   const onSubmit = async (data: CheckoutFormData) => {
     if (items.length === 0) {
@@ -35,30 +97,39 @@ export default function CheckoutPage() {
     }
 
     setIsSubmitting(true);
-    try {
-      const result = await createCashOrder({
-        ...data,
-        items,
-        paymentMethod: data.paymentMethod || "Efectivo",
-      });
 
-      if (!result.success) {
-        alert(result.error);
-        return;
+    try {
+      // ✅ PASO 1: Construir el mensaje ANTES de crear la orden
+      const message = buildWhatsAppMessage(data);
+
+      // ✅ PASO 2: ABRIR WHATSAPP NATIVO INMEDIATAMENTE
+      openNativeWhatsApp(message);
+
+      // ✅ PASO 3: Crear la orden en la base de datos (en paralelo)
+      let orderIdDisplay = "PENDIENTE";
+      try {
+        const result = await createCashOrder({
+          ...data,
+          items,
+          paymentMethod: data.paymentMethod || "Efectivo",
+        });
+
+        if (result.success && result.orderId) {
+          orderIdDisplay = result.orderId.slice(-6).toUpperCase();
+        }
+      } catch (dbError) {
+        console.error("[checkout] Error creando orden en BD:", dbError);
+        // El pedido ya se envió por WhatsApp, no bloqueamos al usuario
       }
 
-      // ✅ FIX: Verificar que orderId exista antes de usar slice
-      const orderIdDisplay = result.orderId 
-        ? result.orderId.slice(-6).toUpperCase() 
-        : "N/A";
-
-      // Enviar confirmación por WhatsApp nativo
-      const message = `Hola Inversiones Bedoya 👋\n\nNuevo pedido de contado:\nCliente: ${data.fullName}\nTeléfono: ${data.phone}\nTotal: ${formatCOP(result.total || 0)}\nMétodo: ${data.paymentMethod}\n\nPor favor confirmar disponibilidad.`;
-      const url = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank");
-
+      // ✅ PASO 4: Limpiar y redirigir
       clearCart();
-      alert(`✅ Pedido #${orderIdDisplay} creado exitosamente.\n\nSe abrirá WhatsApp para enviar los detalles del pedido.`);
+      alert(
+        `✅ Pedido enviado correctamente.\n\n` +
+        `Se abrió WhatsApp con los detalles completos.\n` +
+        `Número de pedido: #${orderIdDisplay}\n\n` +
+        `El vendedor confirmará disponibilidad y entrega.`
+      );
       router.push("/");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Error al procesar el pedido";
@@ -161,24 +232,46 @@ export default function CheckoutPage() {
           </select>
         </div>
 
-        {/* Resumen */}
-        <div className="border-t border-bedoya-gold/10 pt-4">
-          <div className="flex justify-between text-sm text-white/60">
-            <span>Subtotal ({items.length} productos)</span>
-            <span>{formatCOP(subtotal)}</span>
+        {/* Resumen del pedido */}
+        <div className="rounded-xl border border-bedoya-gold/10 bg-bedoya-navy/40 p-4">
+          <h3 className="mb-3 text-sm font-semibold text-bedoya-gold">Resumen del pedido</h3>
+          <div className="space-y-2">
+            {items.map((item) => (
+              <div key={item.productId} className="flex justify-between text-sm text-white/80">
+                <span>{item.name} × {item.quantity}</span>
+                <span>{formatCOP(item.price * item.quantity)}</span>
+              </div>
+            ))}
           </div>
-          <div className="flex justify-between text-sm text-white/60">
-            <span>Envío</span>
-            <span>{formatCOP(shippingCost)}</span>
-          </div>
-          <div className="mt-2 flex justify-between text-base font-bold text-bedoya-gold">
-            <span>Total</span>
-            <span>{formatCOP(total)}</span>
+          <div className="mt-3 border-t border-bedoya-gold/10 pt-3">
+            <div className="flex justify-between text-sm text-white/60">
+              <span>Subtotal</span>
+              <span>{formatCOP(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-sm text-white/60">
+              <span>Envío</span>
+              <span>{formatCOP(shippingCost)}</span>
+            </div>
+            <div className="mt-2 flex justify-between text-base font-bold text-bedoya-gold">
+              <span>Total</span>
+              <span>{formatCOP(total)}</span>
+            </div>
           </div>
         </div>
 
-        <button type="submit" disabled={isSubmitting || paymentType === "credit"} className="btn-primary w-full disabled:opacity-50">
-          {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar pedido"}
+        <button
+          type="submit"
+          disabled={isSubmitting || paymentType === "credit"}
+          className="btn-primary flex w-full items-center justify-center gap-2 disabled:opacity-50"
+        >
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <>
+              <MessageCircle className="h-4 w-4" />
+              Confirmar pedido por WhatsApp
+            </>
+          )}
         </button>
       </form>
     </div>
