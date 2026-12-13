@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useCartStore } from "@/stores/cartStore";
 import { checkoutSchema, type CheckoutFormData } from "@/lib/validations/checkout";
 import { formatCOP } from "@/lib/utils/format";
@@ -15,13 +14,14 @@ import { Loader2, CreditCard, Banknote, MessageCircle } from "lucide-react";
 // ✅ NÚMERO DEL VENDEDOR - CAMBIAR AQUÍ CUANDO SE NECESITE
 // Formato: código de país + número, sin espacios ni símbolos
 // ============================================================
-const VENDOR_WHATSAPP = "573234574421";
+const VENDOR_WHATSAPP = "573147662813";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, clearCart, getSubtotal } = useCartStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentType, setPaymentType] = useState<"cash" | "credit">("cash");
+  const [error, setError] = useState<string | null>(null);
 
   const subtotal = getSubtotal() || 0;
   const shippingCost = 0;
@@ -29,70 +29,77 @@ export default function CheckoutPage() {
 
   const { register, handleSubmit, formState: { errors } } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: {
+      paymentMethod: "Efectivo",
+      city: "",
+      department: "",
+    },
   });
 
   /**
-   * Construye el mensaje completo del pedido para WhatsApp.
+   * Construye el mensaje completo del pedido tipo factura/ticket.
    */
   const buildWhatsAppMessage = (data: CheckoutFormData, orderId?: string) => {
     const itemsList = items
       .map((item, i) => {
-        return `${i + 1}. ${item.name}\n   SKU: ${item.sku}\n   Cantidad: ${item.quantity}\n   Precio: ${formatCOP(item.price)}\n   Subtotal: ${formatCOP(item.price * item.quantity)}`;
+        return `▸ ${item.name}\n   SKU: ${item.sku}\n   Cant: ${item.quantity} × ${formatCOP(item.price)} = ${formatCOP(item.price * item.quantity)}`;
       })
       .join("\n\n");
 
     return (
-      `🛒 *NUEVO PEDIDO - INVERSIONES BEDOYA*\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━\n` +
+      `🧾 *FACTURA - INVERSIONES BEDOYA*\n` +
       `━━━━━━━━━━━━━━━━━━━━━━\n\n` +
       `📋 *DATOS DEL CLIENTE*\n` +
       `• Nombre: ${data.fullName}\n` +
       `• Teléfono: ${data.phone}\n` +
       `• Cédula: ${data.idNumber}\n` +
       `• Dirección: ${data.address}\n` +
-      `• Ciudad: ${data.city}, ${data.department}\n\n` +
+      `• Ciudad: ${data.city || "N/A"}, ${data.department || "N/A"}\n\n` +
       `📦 *PRODUCTOS*\n${itemsList}\n\n` +
       `━━━━━━━━━━━━━━━━━━━━━━\n` +
-      `💰 *RESUMEN DE PAGO*\n` +
+      `💰 *RESUMEN*\n` +
       `• Subtotal: ${formatCOP(subtotal)}\n` +
       `• Envío: ${formatCOP(shippingCost)}\n` +
       `• *TOTAL: ${formatCOP(total)}*\n\n` +
       `💳 *Forma de pago:* ${data.paymentMethod || "Efectivo"}\n` +
       (orderId ? `🔖 *Pedido #:* ${orderId}\n` : "") +
       `━━━━━━━━━━━━━━━━━━━━━━\n\n` +
-      `✅ Por favor confirmar:\n` +
-      `1. Disponibilidad de los productos\n` +
+      `✅ *SOLICITO:*\n` +
+      `1. Confirmar disponibilidad de productos\n` +
       `2. Fecha y hora de entrega\n` +
-      `3. Datos para el pago (${data.paymentMethod || "Efectivo"})\n\n` +
-      `Quedo atento(a). ¡Gracias! 🙏`
+      `3. Datos para realizar el pago\n\n` +
+      `¡Gracias! 🙏`
     );
   };
 
   /**
    * Abre WhatsApp NATIVO con el mensaje del pedido.
-   * Usa esquema whatsapp:// para forzar app nativa en móvil y desktop.
    */
   const openNativeWhatsApp = (message: string) => {
     const encodedMessage = encodeURIComponent(message);
-    // ✅ Esquema URI nativo (abre la app instalada, no WhatsApp Web)
+    // ✅ Esquema URI nativo (abre la app instalada)
     const nativeUrl = `whatsapp://send?phone=${VENDOR_WHATSAPP}&text=${encodedMessage}`;
-    // Fallback web por si no tiene la app instalada
+    // Fallback web
     const webUrl = `https://wa.me/${VENDOR_WHATSAPP}?text=${encodedMessage}`;
 
     // Intenta abrir app nativa primero
     window.location.href = nativeUrl;
 
-    // Si después de 1.5 segundos sigue en la página, abre web como fallback
+    // Si después de 2 segundos sigue en la página, abre web como fallback
     setTimeout(() => {
-      // Solo abre web si el usuario no fue redirigido (app no instalada)
       if (document.visibilityState === "visible") {
         window.open(webUrl, "_blank");
       }
-    }, 1500);
+    }, 2000);
   };
 
   const onSubmit = async (data: CheckoutFormData) => {
+    console.log("[checkout] Formulario válido, procesando...");
+    setError(null);
+
     if (items.length === 0) {
-      alert("El carrito está vacío.");
+      setError("El carrito está vacío.");
       return;
     }
 
@@ -105,7 +112,7 @@ export default function CheckoutPage() {
       // ✅ PASO 2: ABRIR WHATSAPP NATIVO INMEDIATAMENTE
       openNativeWhatsApp(message);
 
-      // ✅ PASO 3: Crear la orden en la base de datos (en paralelo)
+      // ✅ PASO 3: Crear la orden en la base de datos
       let orderIdDisplay = "PENDIENTE";
       try {
         const result = await createCashOrder({
@@ -116,10 +123,11 @@ export default function CheckoutPage() {
 
         if (result.success && result.orderId) {
           orderIdDisplay = result.orderId.slice(-6).toUpperCase();
+        } else if (!result.success) {
+          console.warn("[checkout] Orden no creada en BD:", result.error);
         }
       } catch (dbError) {
         console.error("[checkout] Error creando orden en BD:", dbError);
-        // El pedido ya se envió por WhatsApp, no bloqueamos al usuario
       }
 
       // ✅ PASO 4: Limpiar y redirigir
@@ -133,7 +141,7 @@ export default function CheckoutPage() {
       router.push("/");
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Error al procesar el pedido";
-      alert(message);
+      setError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -141,7 +149,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center text-center px-4">
         <p className="text-lg font-semibold text-white">Tu carrito está vacío</p>
         <p className="mt-1 text-sm text-white/60">Agrega productos antes de continuar.</p>
       </div>
@@ -184,29 +192,35 @@ export default function CheckoutPage() {
         </div>
       )}
 
+      {error && (
+        <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+          {error}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 rounded-2xl border border-bedoya-gold/15 bg-bedoya-navy/60 p-6">
         {/* Datos del Cliente */}
         <div>
-          <label className="mb-1 block text-sm font-semibold text-white">Nombre completo</label>
+          <label className="mb-1 block text-sm font-semibold text-white">Nombre completo *</label>
           <input {...register("fullName")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
           {errors.fullName && <p className="mt-1 text-xs text-red-400">{errors.fullName.message}</p>}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-semibold text-white">Teléfono</label>
-            <input {...register("phone")} placeholder="+57 300 123 4567" className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
+            <label className="mb-1 block text-sm font-semibold text-white">Teléfono *</label>
+            <input {...register("phone")} placeholder="300 123 4567" className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
             {errors.phone && <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-sm font-semibold text-white">Cédula / ID</label>
+            <label className="mb-1 block text-sm font-semibold text-white">Cédula / ID *</label>
             <input {...register("idNumber")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
             {errors.idNumber && <p className="mt-1 text-xs text-red-400">{errors.idNumber.message}</p>}
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-semibold text-white">Dirección</label>
+          <label className="mb-1 block text-sm font-semibold text-white">Dirección *</label>
           <input {...register("address")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none" />
           {errors.address && <p className="mt-1 text-xs text-red-400">{errors.address.message}</p>}
         </div>
@@ -223,13 +237,14 @@ export default function CheckoutPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-semibold text-white">Método de pago</label>
+          <label className="mb-1 block text-sm font-semibold text-white">Método de pago *</label>
           <select {...register("paymentMethod")} className="w-full rounded-lg border border-bedoya-gold/20 bg-bedoya-navy px-4 py-2 text-white focus:border-bedoya-gold focus:outline-none">
             <option value="Efectivo">Efectivo</option>
             <option value="Transferencia">Transferencia bancaria</option>
             <option value="Nequi">Nequi</option>
             <option value="Daviplata">Daviplata</option>
           </select>
+          {errors.paymentMethod && <p className="mt-1 text-xs text-red-400">{errors.paymentMethod.message}</p>}
         </div>
 
         {/* Resumen del pedido */}

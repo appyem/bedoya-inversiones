@@ -40,6 +40,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-bedoya-gold/10 bg-bedoya-navy/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Logo */}
         <Link href="/" className="flex items-center gap-3">
           <Image src="/logo-bedoya.png" alt="Inversiones Bedoya" width={40} height={40} className="h-10 w-10 object-contain" />
           <div className="hidden sm:block">
@@ -48,8 +49,8 @@ export function SiteHeader() {
           </div>
         </Link>
 
+        {/* ✅ NAVEGACIÓN ESCRITORIO */}
         <nav className="hidden items-center gap-6 md:flex">
-          {/* ✅ BOTÓN INICIO AGREGADO - ESCRITORIO */}
           <Link href="/" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
             <Home className="h-4 w-4" /> Inicio
           </Link>
@@ -63,7 +64,7 @@ export function SiteHeader() {
               <Shield className="h-4 w-4" /> Panel Admin
             </Link>
           )}
-          
+
           {!isAdmin && (
             <Link href="/login" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
               Ingresar como Admin
@@ -76,7 +77,7 @@ export function SiteHeader() {
             </button>
           )}
 
-          {/* CARRITO */}
+          {/* Carrito escritorio */}
           <Link href="/carrito" className="relative flex items-center justify-center rounded-xl border border-bedoya-gold/30 bg-bedoya-gold/10 p-2.5 transition hover:border-bedoya-gold hover:bg-bedoya-gold/20">
             <ShoppingCart className="h-5 w-5 text-bedoya-gold" />
             {cartItemsCount > 0 && (
@@ -87,46 +88,54 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-white p-2">
-          {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </div>
-
-      {isMenuOpen && (
-        <div className="border-t border-bedoya-gold/10 bg-bedoya-navy px-4 py-4 md:hidden space-y-3">
-          {/* ✅ BOTÓN INICIO AGREGADO - MÓVIL */}
-          <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
-            <Home className="h-4 w-4 text-bedoya-gold" /> Inicio
+        {/* ✅ NAVEGACIÓN MÓVIL: Íconos visibles + hamburguesa solo para admin */}
+        <div className="flex items-center gap-2 md:hidden">
+          {/* Inicio */}
+          <Link href="/" className="rounded-lg p-2 text-bedoya-white/70 transition hover:text-bedoya-gold">
+            <Home className="h-5 w-5" />
           </Link>
 
-          <Link href="/catalogo" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
-            <ShoppingCart className="h-4 w-4 text-bedoya-gold" /> Catálogo
+          {/* Catálogo */}
+          <Link href="/catalogo" className="rounded-lg p-2 text-bedoya-white/70 transition hover:text-bedoya-gold">
+            <ShoppingCart className="h-5 w-5" />
           </Link>
 
-          {isAdmin ? (
-            <>
-              <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-bold text-bedoya-gold">
-                <Shield className="h-4 w-4" /> Panel Admin
-              </Link>
-              <button onClick={handleLogout} className="flex w-full items-center gap-3 text-sm font-medium text-red-400">
-                <LogOut className="h-4 w-4" /> Cerrar Sesión
-              </button>
-            </>
-          ) : (
-            <Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
-              Ingresar como Admin
-            </Link>
-          )}
-          <Link href="/carrito" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-between rounded-lg border border-bedoya-gold/20 bg-bedoya-gold/5 px-4 py-2 text-sm font-medium text-white">
-            <span className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4 text-bedoya-gold" /> Carrito
-            </span>
+          {/* Carrito con contador */}
+          <Link href="/carrito" className="relative rounded-lg p-2 text-bedoya-white/70 transition hover:text-bedoya-gold">
+            <ShoppingCart className="h-5 w-5" />
             {cartItemsCount > 0 && (
-              <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
                 {cartItemsCount}
               </span>
             )}
           </Link>
+
+          {/* ✅ Hamburguesa SOLO para Panel Admin */}
+          {(isAdmin || !isAdmin) && (
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="rounded-lg p-2 text-white">
+              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ✅ MENÚ HAMBURGUESA: Solo Panel Admin y Cerrar sesión */}
+      {isMenuOpen && (
+        <div className="border-t border-bedoya-gold/10 bg-bedoya-navy px-4 py-4 md:hidden space-y-3">
+          {isAdmin ? (
+            <>
+              <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-lg bg-bedoya-gold/10 px-4 py-3 text-sm font-bold text-bedoya-gold">
+                <Shield className="h-5 w-5" /> Panel Admin
+              </Link>
+              <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10">
+                <LogOut className="h-5 w-5" /> Cerrar Sesión
+              </button>
+            </>
+          ) : (
+            <Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-lg border border-bedoya-gold/20 px-4 py-3 text-sm font-medium text-bedoya-gold">
+              <Shield className="h-5 w-5" /> Ingresar como Admin
+            </Link>
+          )}
         </div>
       )}
     </header>
