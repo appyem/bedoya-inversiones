@@ -56,6 +56,7 @@ export interface Product {
   sku: string;
   stock: number;
   isActive: boolean;
+  isFeatured?: boolean; // ✅ NUEVO: marca si el producto aparece en el carrusel del home
   allowsCustomization: boolean;
   customizationOptions?: {
     hasName: boolean;

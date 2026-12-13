@@ -141,7 +141,7 @@ export default function CartPage() {
                 <span>{formatCOP(subtotal)}</span>
               </div>
               <div className="flex justify-between text-bedoya-white/70">
-                <span>Entrega digital</span>
+                <span>Entrega </span>
                 <span className="font-semibold text-bedoya-gold-light">Gratuita</span>
               </div>
               <div className="border-t border-bedoya-gold-light/10 pt-3">
@@ -158,7 +158,7 @@ export default function CartPage() {
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-bedoya-gold-light px-6 py-3.5 text-sm font-bold text-bedoya-navy shadow-lg transition hover:bg-white"
             >
               <Zap className="h-4 w-4" />
-              Activar servicios
+              Realizar pedido
             </Link>
 
             <Link

@@ -3,30 +3,30 @@ import Image from "next/image";
 import {
   ArrowRight,
   Flame,
-  Play,
   Sparkles,
   Zap,
   ShieldCheck,
   Clock,
   CreditCard,
 } from "lucide-react";
-import { getActiveProducts } from "@/services/products";
+import { getActiveProducts, getFeaturedProducts } from "@/services/products";
 import { formatCOP, getFinalPrice, getDiscountPercentage } from "@/lib/utils/format";
 import { FloatingDigital } from "@/components/decorations/FloatingDigital";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { SuccessBanner } from "@/components/ui/SuccessBanner";
+import { FeaturedCarousel } from "./FeaturedCarousel";
 
 // ✅ Forzar renderizado dinámico para ver precios/promociones actualizadas al instante
 export const dynamic = "force-dynamic";
 
 const appyCategories = [
   { slug: "streaming", name: "Inversiones Bedoya PLAY", emoji: "🎬", description: "Streaming y entretenimiento" },
-  { slug: "deportes", name: "Inversiones Bedoya SPORTS", emoji: "", description: "Deportes en vivo" },
+  { slug: "deportes", name: "Inversiones Bedoya SPORTS", emoji: "⚽", description: "Deportes en vivo" },
   { slug: "musica", name: "Inversiones Bedoya MUSIC", emoji: "🎵", description: "Música sin límites" },
   { slug: "productividad", name: "Inversiones Bedoya TOOLS", emoji: "🛠️", description: "Herramientas digitales" },
   { slug: "ia", name: "Inversiones Bedoya AI", emoji: "🤖", description: "Inteligencia artificial" },
   { slug: "educacion", name: "Inversiones Bedoya LEARN", emoji: "📚", description: "Educación online" },
-  { slug: "gaming", name: "Inversiones Bedoya GAMING", emoji: "", description: "Videojuegos" },
+  { slug: "gaming", name: "Inversiones Bedoya GAMING", emoji: "🎮", description: "Videojuegos" },
   { slug: "especiales", name: "Inversiones Bedoya BOX", emoji: "🎁", description: "Productos especiales" },
 ];
 
@@ -39,8 +39,9 @@ const digitalBenefits = [
 
 export default async function HomePage() {
   const allProducts = await getActiveProducts();
+  const featuredProducts = await getFeaturedProducts();
 
-  // 1. Productos "calientes / en promoción": los que tienen precio promocional o descuento
+  // 1. Productos "calientes / en promoción"
   const hotProducts = allProducts
     .filter((p) => {
       const disc = getDiscountPercentage(p.price, p.promotionalPrice);
@@ -52,7 +53,7 @@ export default async function HomePage() {
       return discB - discA;
     });
 
-  // 2. Agrupar el resto por categoría para los carruseles
+  // 2. Agrupar por categoría
   const groupedByCategory = allProducts.reduce((acc, product) => {
     const cat = product.categoryId || "otros";
     if (!acc[cat]) acc[cat] = [];
@@ -64,7 +65,7 @@ export default async function HomePage() {
     <>
       <SuccessBanner />
 
-      {/* HERO tipo streaming */}
+      {/* HERO */}
       <section className="relative overflow-hidden bg-gradient-to-br from-bedoya-navy via-bedoya-navy to-bedoya-gold/30 text-white">
         <FloatingDigital count={7} className="opacity-60" />
         <div
@@ -103,46 +104,14 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Mockup de pantalla de streaming con logo Inversiones Bedoya */}
-          <div className="relative z-10 flex items-center justify-center">
-            <div className="relative w-full max-w-sm rounded-2xl border border-bedoya-gold-light/20 bg-bedoya-navy/80 p-4 shadow-2xl shadow-bedoya-gold/30 backdrop-blur">
-              <div className="flex items-center gap-2 border-b border-bedoya-gold-light/10 pb-3">
-                <span className="h-3 w-3 rounded-full bg-bedoya-gold-light" />
-                <span className="h-3 w-3 rounded-full bg-bedoya-gold" />
-                <span className="h-3 w-3 rounded-full bg-bedoya-white/40" />
-                <span className="ml-2 text-xs font-semibold text-bedoya-white/60">Inversiones Bedoya.com.co</span>
-              </div>
-              <div className="relative mt-3 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-bedoya-gold/40 to-bedoya-gold-light/20">
-                <Image
-                  src="/logo-bedoya.png"
-                  alt="Inversiones Bedoya"
-                  width={160}
-                  height={160}
-                  className="h-28 w-28 object-contain drop-shadow-[0_0_25px_rgba(22,184,240,0.5)]"
-                />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm ring-1 ring-white/30 transition hover:scale-110">
-                    <Play className="h-6 w-6 fill-white text-white" />
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {appyCategories.slice(0, 4).map((c) => (
-                  <div
-                    key={c.slug}
-                    className="flex aspect-square items-center justify-center rounded-lg bg-bedoya-gold-light/10 text-xl"
-                    title={c.name}
-                  >
-                    {c.emoji}
-                  </div>
-                ))}
-              </div>
-            </div>
+          {/* ✅ CARRUSEL DE PRODUCTOS DESTACADOS */}
+          <div className="relative z-10 w-full">
+            <FeaturedCarousel products={featuredProducts} />
           </div>
         </div>
       </section>
 
-      {/* SLIDER: PRODUCTOS CALIENTES / EN PROMOCIÓN (estilo Netflix) */}
+      {/* PRODUCTOS CALIENTES */}
       <section id="calientes" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-end justify-between">
           <div>
@@ -151,7 +120,7 @@ export default async function HomePage() {
               Calientes y en promoción
             </h2>
             <p className="mt-1 text-sm text-bedoya-white/60">
-              Las mejores ofertas digitales, listas para activar ahora.
+              Las mejores ofertas, listas para comprar ahora.
             </p>
           </div>
           <Link
@@ -173,7 +142,7 @@ export default async function HomePage() {
             {hotProducts.map((product) => {
               const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
               const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-              const mainImage = product.images[0] || "/logo-bedoya.png";
+              const mainImage = product.images?.[0] || "/logo-bedoya.png";
 
               return (
                 <article
@@ -228,7 +197,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* CARRUSELES POR CATEGORÍA (estilo Netflix) */}
+      {/* CARRUSELES POR CATEGORÍA */}
       <section className="bg-bedoya-navy/40 py-16">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {appyCategories.map((cat) => {
@@ -254,7 +223,7 @@ export default async function HomePage() {
                   {products.map((product) => {
                     const finalPrice = getFinalPrice(product.price, product.promotionalPrice);
                     const discount = getDiscountPercentage(product.price, product.promotionalPrice);
-                    const mainImage = product.images[0] || "/logo-bedoya.png";
+                    const mainImage = product.images?.[0] || "/logo-bedoya.png";
 
                     return (
                       <article
@@ -309,7 +278,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* BENEFICIOS DIGITALES */}
+      {/* BENEFICIOS */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
           ¿Por qué Inversiones Bedoya?

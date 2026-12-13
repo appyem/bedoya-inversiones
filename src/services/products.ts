@@ -37,7 +37,7 @@ export async function getActiveProducts(): Promise<Product[]> {
 
 /**
  * Obtiene productos filtrados por categoría.
- * ✅ Filtra en memoria para evitar requerir índice compuesto.
+ * Filtra en memoria para evitar requerir índice compuesto.
  */
 export async function getProductsByCategory(categoryId: string): Promise<Product[]> {
   try {
@@ -70,7 +70,7 @@ export async function getProductsByCategory(categoryId: string): Promise<Product
 
 /**
  * Obtiene un producto por su slug.
- * ✅ Filtra en memoria para evitar requerir índice compuesto.
+ * Filtra en memoria para evitar requerir índice compuesto.
  */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
@@ -131,5 +131,38 @@ export async function getProductById(productId: string): Promise<Product | null>
   } catch (error) {
     console.error("[products] Error al obtener producto por ID:", error);
     return null;
+  }
+}
+
+/**
+ * Obtiene solo los productos destacados (isFeatured === true).
+ * Filtra en memoria para evitar requerir índice compuesto.
+ */
+export async function getFeaturedProducts(): Promise<Product[]> {
+  try {
+    const snapshot = await getDocs(collection(db, "products"));
+
+    return snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const price = Number(data.price) || 0;
+        const promotionalPrice = data.promotionalPrice !== undefined && data.promotionalPrice !== null
+          ? Number(data.promotionalPrice)
+          : undefined;
+
+        return {
+          id: doc.id,
+          ...data,
+          price,
+          promotionalPrice,
+          stock: Number(data.stock) || 0,
+          createdAt: data.createdAt?.toDate?.() ?? new Date(),
+          updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
+        } as Product;
+      })
+      .filter((p) => p.isActive === true && p.isFeatured === true);
+  } catch (error) {
+    console.error("[products] Error al obtener productos destacados:", error);
+    return [];
   }
 }

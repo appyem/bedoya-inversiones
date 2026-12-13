@@ -133,14 +133,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <Zap className="mt-0.5 h-5 w-5 text-appy-cyan-digital" />
               <div>
                 <p className="text-sm font-semibold text-white">Entrega inmediata</p>
-                <p className="text-xs text-appy-white-tech/60">Recibe tu código al instante.</p>
+                <p className="text-xs text-appy-white-tech/60">Recibe tu producto al instante.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 text-appy-cyan-digital" />
               <div>
                 <p className="text-sm font-semibold text-white">100% Original</p>
-                <p className="text-xs text-appy-white-tech/60">Servicios verificados y renovables.</p>
+                <p className="text-xs text-appy-white-tech/60">Productos verificados y de calidad.</p>
               </div>
             </div>
           </div>

@@ -20,6 +20,7 @@ const productSchema = z.object({
   stock: z.coerce.number().int().nonnegative("El stock no puede ser negativo"),
   images: z.array(z.string()).min(1, "Agregue al menos una imagen"),
   allowsCustomization: z.boolean().default(false),
+  isFeatured: z.boolean().default(false),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -37,6 +38,7 @@ export default function NewProductPage() {
     resolver: zodResolver(productSchema),
     defaultValues: {
       allowsCustomization: false,
+      isFeatured: false,
       images: [],
     },
   });
@@ -67,13 +69,11 @@ export default function NewProductPage() {
     let processedCount = 0;
 
     Array.from(files).forEach((file) => {
-      // Validar que sea imagen
       if (!file.type.startsWith("image/")) {
         processedCount++;
         return;
       }
 
-      // Validar tamaño máximo (5MB para evitar saturar Firestore)
       if (file.size > 5 * 1024 * 1024) {
         alert(`La imagen "${file.name}" supera los 5MB y fue omitida.`);
         processedCount++;
@@ -86,15 +86,12 @@ export default function NewProductPage() {
         newBase64Images.push(base64);
         processedCount++;
 
-        // Cuando todas las imágenes se procesaron
         if (processedCount === files.length) {
           const updatedImages = [...imageUrls, ...newBase64Images];
           setImageUrls(updatedImages);
-          // ✅ FIX: shouldValidate: false para no validar otros campos al subir imagen
           setValue("images", updatedImages, { shouldValidate: false });
           setIsConverting(false);
 
-          // Resetear el input para permitir seleccionar la misma imagen nuevamente
           if (fileInputRef.current) {
             fileInputRef.current.value = "";
           }
@@ -111,7 +108,6 @@ export default function NewProductPage() {
   const removeImage = (index: number) => {
     const newUrls = imageUrls.filter((_, idx) => idx !== index);
     setImageUrls(newUrls);
-    // ✅ FIX: shouldValidate: false para no validar otros campos al eliminar imagen
     setValue("images", newUrls, { shouldValidate: false });
   };
 
@@ -198,11 +194,10 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        {/* ✅ IMÁGENES EN BASE64 */}
+        {/* Imágenes en Base64 */}
         <div>
           <label className="mb-2 block text-sm font-semibold text-white">Imágenes del producto</label>
           
-          {/* Input oculto de tipo file */}
           <input
             ref={fileInputRef}
             type="file"
@@ -212,7 +207,6 @@ export default function NewProductPage() {
             className="hidden"
           />
 
-          {/* Botón visible para seleccionar archivos */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -236,7 +230,6 @@ export default function NewProductPage() {
 
           {errors.images && <p className="mt-1 text-xs text-red-400">{errors.images.message}</p>}
 
-          {/* Vista previa de imágenes en Base64 */}
           {imageUrls.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {imageUrls.map((base64, i) => (
@@ -258,10 +251,16 @@ export default function NewProductPage() {
           )}
         </div>
 
-        {/* Personalización */}
-        <div className="flex items-center gap-2">
-          <input type="checkbox" id="customization" {...register("allowsCustomization")} className="h-4 w-4 accent-bedoya-gold" />
-          <label htmlFor="customization" className="text-sm text-white">Permite personalización</label>
+        {/* Personalización y Destacar */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-center gap-2">
+            <input type="checkbox" id="customization" {...register("allowsCustomization")} className="h-4 w-4 accent-bedoya-gold" />
+            <label htmlFor="customization" className="text-sm text-white">Permite personalización</label>
+          </div>
+          <div className="flex items-center gap-2">
+            <input type="checkbox" id="isFeatured" {...register("isFeatured")} className="h-4 w-4 accent-bedoya-gold" />
+            <label htmlFor="isFeatured" className="text-sm font-semibold text-bedoya-gold">⭐ Destacar producto en el inicio</label>
+          </div>
         </div>
 
         {/* Botones */}
