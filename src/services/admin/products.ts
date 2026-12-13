@@ -50,6 +50,7 @@ export async function createProduct(
       images: productData.images,
       isActive: productData.isActive,
       allowsCustomization: productData.allowsCustomization,
+      isFeatured: productData.isFeatured ?? false, // ✅ NUEVO: guardar campo destacado
       slug,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -93,6 +94,7 @@ export async function updateProduct(
     if (productData.images !== undefined) updateData.images = productData.images;
     if (productData.isActive !== undefined) updateData.isActive = productData.isActive;
     if (productData.allowsCustomization !== undefined) updateData.allowsCustomization = productData.allowsCustomization;
+    if (productData.isFeatured !== undefined) updateData.isFeatured = productData.isFeatured; // ✅ NUEVO: actualizar campo destacado
 
     // Manejo especial de promotionalPrice
     if (productData.promotionalPrice === null) {
