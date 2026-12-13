@@ -3,13 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Zap, Users, LogOut, ArrowLeft, ShieldCheck, Bell } from "lucide-react";
+import { LayoutDashboard, Package, Tags, Users, LogOut, ArrowLeft, ShieldCheck, Bell } from "lucide-react";
 import { logoutUser } from "@/services/auth";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/productos", label: "Servicios", icon: Package },
-  { href: "/admin/pedidos", label: "Activaciones", icon: Zap },
+  { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/categorias", label: "Categorías", icon: Tags },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
   { href: "/admin/semaforo", label: "Semáforo", icon: Bell },
 ];
@@ -37,10 +37,10 @@ export function AdminSidebar() {
         </div>
         <div>
           <span className="text-lg font-extrabold tracking-tight text-white">
-            APPY<span className="text-bedoya-gold-light">GO</span>
+            Inversiones <span className="text-bedoya-gold-light">Bedoya</span>
           </span>
           <p className="flex items-center gap-1 text-[10px] font-medium text-bedoya-gold-light/80">
-            <ShieldCheck className="h-3 w-3" /> Admin · ORIGINAL
+            <ShieldCheck className="h-3 w-3" /> Panel de Administración
           </p>
         </div>
       </div>
