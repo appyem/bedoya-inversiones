@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag, Menu, X, Shield, LogOut } from "lucide-react";
+import { ShoppingCart, Menu, X, Shield, LogOut } from "lucide-react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { useCartStore } from "@/stores/cartStore";
@@ -49,9 +49,8 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          {/* ✅ ENLACE CATÁLOGO RESTAURADO - ESCRITORIO */}
           <Link href="/catalogo" className="flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
-            <ShoppingBag className="h-4 w-4" /> Catálogo
+            <ShoppingCart className="h-4 w-4" /> Catálogo
           </Link>
 
           {isAdmin && (
@@ -72,10 +71,11 @@ export function SiteHeader() {
             </button>
           )}
 
-          <Link href="/carrito" className="relative flex items-center gap-2 text-sm font-medium text-bedoya-white/70 transition hover:text-bedoya-gold">
-            <ShoppingBag className="h-4 w-4" />
+          {/* ✅ CARRITO MÁS VISIBLE */}
+          <Link href="/carrito" className="relative flex items-center justify-center rounded-xl border border-bedoya-gold/30 bg-bedoya-gold/10 p-2.5 transition hover:border-bedoya-gold hover:bg-bedoya-gold/20">
+            <ShoppingCart className="h-5 w-5 text-bedoya-gold" />
             {cartItemsCount > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-bedoya-gold text-[10px] font-bold text-bedoya-navy">
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-lg ring-2 ring-bedoya-navy">
                 {cartItemsCount}
               </span>
             )}
@@ -89,9 +89,8 @@ export function SiteHeader() {
 
       {isMenuOpen && (
         <div className="border-t border-bedoya-gold/10 bg-bedoya-navy px-4 py-4 md:hidden space-y-3">
-          {/* ✅ ENLACE CATÁLOGO RESTAURADO - MÓVIL */}
           <Link href="/catalogo" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
-            <ShoppingBag className="h-4 w-4 text-bedoya-gold" /> Catálogo
+            <ShoppingCart className="h-4 w-4 text-bedoya-gold" /> Catálogo
           </Link>
 
           {isAdmin ? (
@@ -108,8 +107,15 @@ export function SiteHeader() {
               Ingresar como Admin
             </Link>
           )}
-          <Link href="/carrito" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-sm font-medium text-white">
-            <ShoppingBag className="h-4 w-4 text-bedoya-gold" /> Carrito ({cartItemsCount})
+          <Link href="/carrito" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-between rounded-lg border border-bedoya-gold/20 bg-bedoya-gold/5 px-4 py-2 text-sm font-medium text-white">
+            <span className="flex items-center gap-2">
+              <ShoppingCart className="h-4 w-4 text-bedoya-gold" /> Carrito
+            </span>
+            {cartItemsCount > 0 && (
+              <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
+                {cartItemsCount}
+              </span>
+            )}
           </Link>
         </div>
       )}

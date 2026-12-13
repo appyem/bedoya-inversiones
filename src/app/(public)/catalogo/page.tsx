@@ -1,34 +1,32 @@
 ﻿import type { Metadata } from "next";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { getActiveProducts, getProductsByCategory } from "@/services/products";
+import { getActiveCategories } from "@/services/categories";
 import { Search } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Catálogo Inversiones Bedoya",
   description:
-    "Explora todos los servicios digitales Inversiones Bedoya: streaming, música, gaming, IA, educación y más.",
+    "Explora todos los productos de Inversiones Bedoya. Compra con opción de crédito flexible.",
 };
 
 interface CatalogPageProps {
   searchParams: Promise<{ cat?: string; q?: string }>;
 }
 
-const CATEGORIES = [
-  { id: "todas", name: "Todas" },
-  { id: "streaming", name: "🎬 Inversiones Bedoya PLAY" },
-  { id: "deportes", name: "⚽ Inversiones Bedoya SPORTS" },
-  { id: "musica", name: "🎵 Inversiones Bedoya MUSIC" },
-  { id: "productividad", name: "🛠️ Inversiones Bedoya TOOLS" },
-  { id: "ia", name: "🤖 Inversiones Bedoya AI" },
-  { id: "educacion", name: "📚 Inversiones Bedoya LEARN" },
-  { id: "gaming", name: "🎮 Inversiones Bedoya GAMING" },
-  { id: "especiales", name: "🎁 Inversiones Bedoya BOX" },
-];
-
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   const params = await searchParams;
   const categoryFilter = params.cat ?? "todas";
   const searchQuery = (params.q ?? "").toLowerCase().trim();
+
+  // ✅ Cargar categorías dinámicamente desde Firestore
+  const dbCategories = await getActiveCategories();
+  
+  // Agregar "Todas" como primera opción
+  const CATEGORIES = [
+    { id: "todas", name: "Todas" },
+    ...dbCategories.map((cat) => ({ id: cat.id, name: cat.name })),
+  ];
 
   const products =
     categoryFilter === "todas"
