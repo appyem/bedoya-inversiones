@@ -106,22 +106,23 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 
 /**
  * Obtiene todas las categorías activas ordenadas por nombre.
+ * ✅ Filtra en memoria para evitar requerir índice compuesto en Firestore.
  */
 export async function getActiveCategories(): Promise<Category[]> {
   try {
-    const q = query(
-      collection(db, "categories"),
-      where("isActive", "==", true),
-      orderBy("name", "asc")
-    );
+    // Consulta simple sin where + orderBy combinados
+    const q = query(collection(db, "categories"), orderBy("name", "asc"));
     const snapshot = await getDocs(q);
 
-    return snapshot.docs.map((doc) => ({
+    const allCategories = snapshot.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),
       createdAt: doc.data().createdAt?.toDate?.() ?? new Date(),
       updatedAt: doc.data().updatedAt?.toDate?.() ?? new Date(),
     })) as Category[];
+
+    // Filtrado en memoria
+    return allCategories.filter((cat) => cat.isActive === true);
   } catch (error: unknown) {
     console.error("[categories] Error al obtener categorías:", error);
     return [];
@@ -173,25 +174,29 @@ export async function getCategoryById(categoryId: string): Promise<Category | nu
 
 /**
  * Obtiene una categoría por su slug.
+ * ✅ Filtra en memoria para evitar requerir índice compuesto en Firestore.
  */
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
   try {
+    // Consulta simple por slug únicamente
     const q = query(
       collection(db, "categories"),
-      where("slug", "==", slug),
-      where("isActive", "==", true)
+      where("slug", "==", slug)
     );
     const snapshot = await getDocs(q);
 
     if (snapshot.empty) return null;
 
     const data = snapshot.docs[0].data();
-    return {
+    const category = {
       id: snapshot.docs[0].id,
       ...data,
       createdAt: data.createdAt?.toDate?.() ?? new Date(),
       updatedAt: data.updatedAt?.toDate?.() ?? new Date(),
     } as Category;
+
+    // Filtrado en memoria
+    return category.isActive === true ? category : null;
   } catch (error: unknown) {
     console.error("[categories] Error al obtener categoría por slug:", error);
     return null;
